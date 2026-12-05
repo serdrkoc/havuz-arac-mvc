@@ -1,0 +1,42 @@
+/* Havuz Aracı Takip — Bootstrap 5 üzerine küçük eklemeler */
+
+html { font-size: 15px; position: relative; min-height: 100%; }
+@media (min-width: 768px) { html { font-size: 16px; } }
+body { display: flex; flex-direction: column; min-height: 100vh; }
+main { flex: 1 0 auto; }
+
+/* Markanın yanındaki küçük işaret */
+.marka-isaret {
+  display: inline-block; width: .9rem; height: .9rem; border-radius: 50%;
+  background: #fff; box-shadow: inset 0 0 0 .2rem #0d6efd; vertical-align: -.05rem;
+}
+
+/* Giriş / kayıt kartı */
+.kimlik-karti { max-width: 440px; }
+
+/* Panel özet kartları */
+.ozet-kart .deger { font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
+.ozet-kart .etiket { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--bs-secondary-color); }
+
+/* Takvim */
+.takvim tr.bu-hafta > * { background-color: rgba(13, 110, 253, .08) !important; }
+.takvim tr.gecmis > * { color: var(--bs-secondary-color); }
+.planlanan-ustu-cizili { text-decoration: line-through; color: var(--bs-secondary-color); font-size: .85em; }
+
+/* Tutanak fotoğrafları */
+.foto-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .75rem; }
+.foto-izgara figure { margin: 0; }
+.foto-izgara img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .5rem; border: 1px solid var(--bs-border-color); background: var(--bs-secondary-bg); }
+.foto-izgara figcaption { font-size: .8rem; color: var(--bs-secondary-color); margin-top: .25rem; }
+
+/* Tutanak formundaki fotoğraf alanları */
+.foto-alan { border: 1px dashed var(--bs-border-color); border-radius: .5rem; padding: .75rem; background: var(--bs-body-bg); height: 100%; }
+.foto-alan img.onizleme { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .375rem; margin-top: .5rem; }
+.foto-alan.dolu { border-style: solid; border-color: var(--bs-success); }
+
+/* AJAX ile eklenen satırın kısa vurgusu */
+@keyframes vurgu { from { background-color: rgba(25, 135, 84, .25); } to { background-color: transparent; } }
+tr.yeni-satir > * { animation: vurgu 2s ease-out; }
+
+.km-farki { font-size: .85rem; }
+.table td, .table th { vertical-align: middle; }

@@ -1,0 +1,19 @@
+@model KullaniciFormModel
+@{
+    ViewData["Title"] = $"{Model.AdSoyad} düzenle";
+}
+<div class="card shadow-sm mx-auto" style="max-width: 720px;">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-4">@Model.AdSoyad düzenle</h1>
+        <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post" novalidate>
+            <partial name="_Form" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

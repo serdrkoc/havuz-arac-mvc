@@ -1,0 +1,52 @@
+@model List<TakvimSatiri>
+@foreach (var s in Model)
+{
+    var a = s.Atama;
+    <tr class="@(s.BuHafta ? "bu-hafta" : s.Gecmis ? "gecmis" : "")"
+        data-baslangic="@a.HaftaBaslangic.ToString("yyyy-MM-ddTHH:mm:ss")">
+        <td class="text-nowrap">
+            @a.HaftaBaslangic.ToString("dd.MM.yyyy")
+            <span class="text-muted small">– @a.HaftaBitis.ToString("dd.MM")</span>
+            @if (s.BuHafta)
+            {
+                <span class="badge text-bg-primary ms-1">Bu hafta</span>
+            }
+        </td>
+        <td>
+            @(a.FiiliSurucu?.AdSoyad ?? "—")
+            @if (a.FiiliSurucuId != a.PlanlananSurucuId)
+            {
+                <span class="planlanan-ustu-cizili ms-1" title="Haftanın hak sahibi">@a.PlanlananSurucu.AdSoyad</span>
+            }
+        </td>
+        <td>
+            <span class="badge @Etiketler.AtamaDurumRengi(a.Durum)"
+                  title="@(a.TakasNedeni is null ? "" : Etiketler.MusaitsizlikNedeni.Ad(a.TakasNedeni) + (a.TakasAciklama is null ? "" : ": " + a.TakasAciklama))">
+                @Etiketler.AtamaDurumu.Ad(a.Durum)
+            </span>
+        </td>
+        <td class="text-nowrap">
+            @if (s.Tutanak is not null)
+            {
+                <a asp-controller="Tutanak" asp-action="Detay" asp-route-id="@s.Tutanak.Id">#@s.Tutanak.TutanakNo</a>
+                <span class="badge @Etiketler.TutanakDurumRengi(s.Tutanak.Durum)">@Etiketler.TutanakDurumu.Ad(s.Tutanak.Durum)</span>
+            }
+            else if ((s.Gecmis || s.BuHafta) && RotasyonServisi.DevirBeklenir(a))
+            {
+                <span class="text-muted small">Kayıt yok</span>
+            }
+            else
+            {
+                <span class="text-muted">—</span>
+            }
+        </td>
+        <td class="small">
+            @foreach (var m in s.Cakismalar)
+            {
+                <span class="text-danger d-block">
+                    Müsait değil: @Etiketler.MusaitsizlikNedeni.Ad(m.Neden) (@m.BaslangicTarihi.ToString("dd.MM")–@m.BitisTarihi.ToString("dd.MM"))
+                </span>
+            }
+        </td>
+    </tr>
+}

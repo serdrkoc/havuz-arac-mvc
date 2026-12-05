@@ -1,0 +1,16 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+    var kod = (int)ViewData["Kod"]!;
+}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 text-center py-5">
+        <div class="display-1 fw-bold text-primary">@kod</div>
+        <p class="lead">@ViewData["Mesaj"]</p>
+        <a asp-controller="Panel" asp-action="Index" class="btn btn-primary">Ana sayfaya dön</a>
+        @if (Model.ShowRequestId)
+        {
+            <p class="text-muted small mt-4">İstek kimliği: <code>@Model.RequestId</code></p>
+        }
+    </div>
+</div>

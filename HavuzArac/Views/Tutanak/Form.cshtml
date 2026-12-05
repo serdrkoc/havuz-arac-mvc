@@ -1,0 +1,212 @@
+@model TutanakFormSayfasi
+@{
+    var f = Model.Form;
+    var k = Model.Kaynak;
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var olustur = Model.Mod == "Olustur";
+    var duzeltme = Model.Mod == "Duzeltme";
+    ViewData["Title"] = Model.Mod switch
+    {
+        "Duzenle" => $"#{k!.TutanakNo} düzenle",
+        "Duzeltme" => $"#{k!.TutanakNo} düzeltme",
+        _ => "Devir tutanağı aç",
+    };
+    var sonKm = olustur ? Model.Baglam?.Arac.GuncelKm ?? 0 : k?.Arac.GuncelKm ?? 0;
+    string? FotoHatasi(string konum) => ViewData.ModelState.TryGetValue("foto_" + konum, out var d) && d.Errors.Count > 0 ? d.Errors[0].ErrorMessage : null;
+}
+
+<div class="mb-3">
+    <a asp-action="@(olustur ? "Index" : "Detay")" asp-route-id="@(olustur ? (int?)null : k!.Id)" class="small text-decoration-none">← Geri</a>
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    @if (duzeltme)
+    {
+        <p class="text-muted small mb-0">Tamamlanmış tutanak değiştirilmez. Düzeltme ayrı bir kayıt olarak eklenir; ilk kayıt geçmişte olduğu gibi kalır.</p>
+    }
+</div>
+
+<form asp-action="@Model.Mod" asp-route-id="@(olustur ? (int?)null : k!.Id)" method="post" enctype="multipart/form-data"
+      id="tutanakFormu" data-mod="@Model.Mod" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Form.Id" />
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <section class="card shadow-sm mb-4">
+                <div class="card-header bg-body"><h2 class="h6 mb-0">Devir</h2></div>
+                <div class="card-body">
+                    @if (olustur)
+                    {
+                        <div class="mb-3">
+                            <label asp-for="Form.AtamaId" class="form-label"></label>
+                            <select asp-for="Form.AtamaId" class="form-select">
+                                @foreach (var h in Model.Haftalar)
+                                {
+                                    <option value="@h.Id">@h.HaftaBaslangic.ToString("dd.MM.yyyy dddd HH:mm", tr) · @h.FiiliSurucu?.AdSoyad</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Form.AtamaId" class="text-danger small"></span>
+                        </div>
+                    }
+                    else
+                    {
+                        <input type="hidden" asp-for="Form.AtamaId" />
+                    }
+
+                    @* Sistemin belirlediği bilgiler: hafta değişince AJAX ile güncellenir *@
+                    <dl class="row small mb-3" id="baglamKutusu">
+                        @{
+                            var devreden = olustur ? Model.Baglam?.Devreden?.AdSoyad : k?.Devreden?.AdSoyad;
+                            var devralan = olustur ? Model.Baglam?.Devralan.AdSoyad : k?.Devralan.AdSoyad;
+                            var plaka = olustur ? Model.Baglam?.Arac.Plaka : k?.Arac.Plaka;
+                            var tip = olustur ? Model.Baglam?.Tip : k?.Tip;
+                        }
+                        <dt class="col-5 text-muted fw-normal">Tutanak tipi</dt>
+                        <dd class="col-7" id="bTip">@Etiketler.TutanakTipi.Ad(duzeltme ? "Duzeltme" : tip)</dd>
+                        <dt class="col-5 text-muted fw-normal">Araç</dt>
+                        <dd class="col-7" id="bPlaka">@plaka</dd>
+                        <dt class="col-5 text-muted fw-normal">Devreden</dt>
+                        <dd class="col-7" id="bDevreden">@(devreden ?? "— (ilk kayıt)")</dd>
+                        <dt class="col-5 text-muted fw-normal">Devralan</dt>
+                        <dd class="col-7" id="bDevralan">@devralan</dd>
+                        @if (!duzeltme)
+                        {
+                            <dt class="col-5 text-muted fw-normal">Son kayıtlı km</dt>
+                            <dd class="col-7"><span id="sonKm" data-son-km="@sonKm">@sonKm.ToString("N0", tr)</span> km</dd>
+                        }
+                    </dl>
+                    <div id="baglamUyarisi" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+                    @if (!duzeltme)
+                    {
+                        <div class="mb-3">
+                            <label asp-for="Form.DevirTarihi" class="form-label"></label>
+                            <input asp-for="Form.DevirTarihi" type="datetime-local" class="form-control"
+                                   value="@f.DevirTarihi?.ToString("yyyy-MM-ddTHH:mm")" />
+                            <div class="form-text">Aracın gerçekten el değiştirdiği an. Teslim gecikirse buraya gerçek saati yazın.</div>
+                            <span asp-validation-for="Form.DevirTarihi" class="text-danger small"></span>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <section class="card shadow-sm">
+                <div class="card-header bg-body"><h2 class="h6 mb-0">Araç durumu</h2></div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="Form.Km" class="form-label"></label>
+                        <div class="input-group">
+                            <input asp-for="Form.Km" type="number" min="0" step="1" inputmode="numeric" class="form-control" />
+                            <span class="input-group-text">km</span>
+                        </div>
+                        <div id="kmFarki" class="km-farki mt-1" aria-live="polite"></div>
+                        <span asp-validation-for="Form.Km" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="form-label d-block">@Html.DisplayNameFor(m => m.Form.YakitSeviyesi)</span>
+                        <div class="btn-group w-100" role="group" aria-label="Yakıt seviyesi">
+                            @foreach (var (kod, ad) in Etiketler.Yakit)
+                            {
+                                <input type="radio" class="btn-check" name="Form.YakitSeviyesi" id="yakit_@kod" value="@kod" autocomplete="off" @(f.YakitSeviyesi == kod ? "checked" : "") />
+                                <label class="btn btn-outline-primary" for="yakit_@kod">@ad</label>
+                            }
+                        </div>
+                        <span asp-validation-for="Form.YakitSeviyesi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Form.TemizlikDurumu" class="form-label"></label>
+                        <select asp-for="Form.TemizlikDurumu" class="form-select" asp-items="Etiketler.Temizlik.Secenekler(f.TemizlikDurumu)">
+                            <option value="">Seçin…</option>
+                        </select>
+                        <span asp-validation-for="Form.TemizlikDurumu" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check form-switch mb-2">
+                        <input asp-for="Form.HasarVarMi" class="form-check-input" />
+                        <label asp-for="Form.HasarVarMi" class="form-check-label"></label>
+                    </div>
+                    <div id="hasarAlani" class="mb-3 @(f.HasarVarMi ? "" : "d-none")">
+                        <label asp-for="Form.HasarAciklama" class="form-label"></label>
+                        <textarea asp-for="Form.HasarAciklama" class="form-control" rows="2" placeholder="Hasarın yeri ve durumu"></textarea>
+                        <span asp-validation-for="Form.HasarAciklama" class="text-danger small"></span>
+                        @if (!duzeltme)
+                        {
+                            <label for="foto_hasar" class="form-label mt-2 small">Hasar fotoğrafları (isteğe bağlı)</label>
+                            <input type="file" name="foto_hasar" id="foto_hasar" class="form-control form-control-sm foto-girisi" accept="image/*" multiple />
+                            @if (FotoHatasi("hasar") is { } hh) { <span class="text-danger small">@hh</span> }
+                        }
+                    </div>
+
+                    <div class="mb-0">
+                        <label asp-for="Form.Notlar" class="form-label"></label>
+                        <textarea asp-for="Form.Notlar" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-7">
+            @if (duzeltme)
+            {
+                <section class="card shadow-sm border-warning">
+                    <div class="card-header bg-body"><h2 class="h6 mb-0">Düzeltme gerekçesi</h2></div>
+                    <div class="card-body">
+                        <textarea asp-for="Form.DuzeltmeGerekcesi" class="form-control" rows="4"
+                                  placeholder="Örn: Km göstergesi fotoğrafında 22.850 okunuyor, 22.600 yanlış girilmiş."></textarea>
+                        <span asp-validation-for="Form.DuzeltmeGerekcesi" class="text-danger small"></span>
+                    </div>
+                </section>
+            }
+            else
+            {
+                <section class="card shadow-sm">
+                    <div class="card-header bg-body d-flex justify-content-between align-items-center">
+                        <h2 class="h6 mb-0">Fotoğraflar</h2>
+                        <span class="badge text-bg-secondary" id="fotoSayaci"></span>
+                    </div>
+                    <div class="card-body">
+                        <p class="small text-muted">
+                            @(olustur ? "Altı fotoğrafın hepsi zorunludur." : "Değiştirmek istediğiniz fotoğrafın yerine yenisini seçin; seçmedikleriniz olduğu gibi kalır.")
+                            Telefonda kamera açılır. Fotoğraflar yüklemeden önce tarayıcıda küçültülür.
+                        </p>
+                        <div class="row g-3">
+                            @foreach (var (konum, ad) in Etiketler.ZorunluFotograflar)
+                            {
+                                var mevcut = Model.MevcutFotograflar.FirstOrDefault(m => m.Konum == konum);
+                                var hata = FotoHatasi(konum);
+                                <div class="col-6 col-md-4">
+                                    <div class="foto-alan @(mevcut is not null ? "dolu" : "")" data-konum="@konum">
+                                        <label for="foto_@konum" class="form-label small fw-semibold mb-1">@ad</label>
+                                        <input type="file" name="foto_@konum" id="foto_@konum" class="form-control form-control-sm foto-girisi"
+                                               accept="image/*" capture="environment" data-zorunlu="@(mevcut is null ? "true" : "false")" />
+                                        <img class="onizleme @(mevcut is null ? "d-none" : "")" alt="@ad önizleme"
+                                             src="@(mevcut is not null ? $"/Tutanak/Fotograf/{mevcut.Id}" : null)" />
+                                        <div class="small text-muted foto-bilgi"></div>
+                                        @if (hata is not null) { <div class="text-danger small">@hata</div> }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </section>
+            }
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-primary btn-lg" id="kaydetDugmesi">
+                    @(Model.Mod switch { "Duzenle" => "Değişiklikleri kaydet", "Duzeltme" => "Düzeltmeyi kaydet", _ => "Tutanağı kaydet" })
+                </button>
+                <a asp-action="@(olustur ? "Index" : "Detay")" asp-route-id="@(olustur ? (int?)null : k!.Id)" class="btn btn-outline-secondary btn-lg">Vazgeç</a>
+            </div>
+            @if (olustur)
+            {
+                <p class="small text-muted mt-2">Kaydettiğinizde sizin onayınız işlenir; tutanak, karşı tarafın onayıyla tamamlanır.</p>
+            }
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/tutanak-form.js" asp-append-version="true"></script>
+}

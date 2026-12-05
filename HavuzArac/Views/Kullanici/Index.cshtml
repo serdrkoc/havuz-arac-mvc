@@ -1,0 +1,54 @@
+@model List<Kullanici>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Kullanıcılar</h1>
+        <p class="text-muted small mb-0">Kayıt olan herkes İzleyici başlar. Rotasyona almak için rolünü Sürücü yapıp bir sıra numarası verin.</p>
+    </div>
+    <a asp-action="Olustur" class="btn btn-primary">+ Kullanıcı ekle</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Sıra</th>
+                    <th>Ad soyad</th>
+                    <th>E-posta</th>
+                    <th>Rol</th>
+                    <th>Durum</th>
+                    <th>Son giriş</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var k in Model)
+                {
+                    <tr class="@(k.Aktif ? "" : "text-muted")">
+                        <td>@(k.RotasyonSirasi?.ToString() ?? "—")</td>
+                        <td class="fw-semibold">@k.AdSoyad</td>
+                        <td>@k.Eposta</td>
+                        <td>
+                            <span class="badge @(k.RolId == Roller.FiloYoneticisiId ? "text-bg-primary" : k.RolId == Roller.SurucuId ? "text-bg-info" : "text-bg-light border")">@k.Rol.Ad</span>
+                        </td>
+                        <td>
+                            @if (k.Aktif) { <span class="badge text-bg-success">Aktif</span> }
+                            else { <span class="badge text-bg-secondary">Pasif</span> }
+                        </td>
+                        <td class="small text-nowrap">@(k.SonGirisTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Duzenle" asp-route-id="@k.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            @if (k.Id != User.KullaniciId())
+                            {
+                                <a asp-action="Sil" asp-route-id="@k.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

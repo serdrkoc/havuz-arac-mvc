@@ -1,0 +1,150 @@
+@model TutanakDetayModel
+@{
+    var t = Model.Tutanak;
+    var e = Model.Etkin;
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    ViewData["Title"] = $"Tutanak #{t.TutanakNo}";
+    var benId = User.KullaniciId();
+    var benimTarafim = t.DevredenId == benId && t.DevredenOnayTarihi is null ? "devreden" : "devralan";
+    string Zaman(DateTime? d) => d?.ToString("dd.MM.yyyy HH:mm", tr) ?? "";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <a asp-action="Index" class="small text-decoration-none">← Tutanaklar</a>
+        <h1 class="h3 mb-0">
+            #@t.TutanakNo · @Etiketler.TutanakTipi.Ad(t.Tip) tutanağı
+            <span id="durumRozeti" class="badge @Etiketler.TutanakDurumRengi(t.Durum) align-middle fs-6">@Etiketler.TutanakDurumu.Ad(t.Durum)</span>
+        </h1>
+    </div>
+    <div class="d-flex gap-2">
+        @if (Model.Duzenlenebilir)
+        {
+            <a asp-action="Duzenle" asp-route-id="@t.Id" class="btn btn-outline-primary">Düzenle</a>
+            <a asp-action="Sil" asp-route-id="@t.Id" class="btn btn-outline-danger">Sil</a>
+        }
+        @if (Model.Duzeltilebilir)
+        {
+            <a asp-action="Duzeltme" asp-route-id="@t.Id" class="btn btn-outline-secondary">Düzeltme tutanağı aç</a>
+        }
+    </div>
+</div>
+
+@if (Model.OnayimiBekliyor)
+{
+    @* AJAX onay: düğmeye basınca sayfa yenilenmeden onay kaydedilir (tutanak-detay.js) *@
+    <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2" id="onayKutusu">
+        <span>
+            Bu tutanakta <strong>@(benimTarafim == "devreden" ? "devreden" : "devralan")</strong> olarak onayınız bekleniyor.
+            Bilgileri ve fotoğrafları kontrol edip onaylayın.
+        </span>
+        <button type="button" class="btn btn-success" id="onaylaDugmesi"
+                data-tutanak="@t.Id" data-taraf="@benimTarafim">
+            Onaylıyorum
+        </button>
+    </div>
+}
+
+@if (e.Duzeltme is not null)
+{
+    <div class="alert alert-info">
+        Bu tutanak <a asp-action="Detay" asp-route-id="@e.Duzeltme.Id">#@e.Duzeltme.TutanakNo</a> numaralı düzeltme tutanağıyla düzeltildi.
+        <strong>Gerekçe:</strong> @e.Duzeltme.DuzeltmeGerekcesi
+        <div class="small mt-1">Aşağıda düzeltilmiş değerler gösterilir. İlk kaydedilen km: @t.Km.ToString("N0", tr)</div>
+    </div>
+}
+@if (t.DuzeltilenTutanak is not null)
+{
+    <div class="alert alert-secondary">
+        Bu kayıt, <a asp-action="Detay" asp-route-id="@t.DuzeltilenTutanak.Id">#@t.DuzeltilenTutanak.TutanakNo</a> numaralı tutanağın düzeltmesidir.
+        <strong>Gerekçe:</strong> @t.DuzeltmeGerekcesi
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-body"><h2 class="h6 mb-0">Bilgiler</h2></div>
+            <table class="table mb-0">
+                <tbody>
+                    <tr><th class="w-50 fw-normal text-muted">Araç</th><td>@t.Arac.Plaka <span class="text-muted small">@t.Arac.MarkaModel</span></td></tr>
+                    <tr><th class="fw-normal text-muted">Hafta</th><td>@t.Atama.HaftaBaslangic.ToString("dd.MM.yyyy", tr) – @t.Atama.HaftaBitis.ToString("dd.MM.yyyy", tr)</td></tr>
+                    <tr><th class="fw-normal text-muted">Devir zamanı</th><td>@Zaman(t.DevirTarihi)</td></tr>
+                    <tr>
+                        <th class="fw-normal text-muted">Devreden</th>
+                        <td>
+                            @(t.Devreden?.AdSoyad ?? "— (ilk kayıt)")
+                            @if (t.Devreden is not null && t.Tip != "Duzeltme")
+                            {
+                                <div class="small" id="devredenOnay">
+                                    @if (t.DevredenOnayTarihi is null) { <span class="text-warning-emphasis">Onay bekleniyor</span> }
+                                    else { <span class="text-success">✓ Onayladı · @Zaman(t.DevredenOnayTarihi)</span> }
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="fw-normal text-muted">Devralan</th>
+                        <td>
+                            @t.Devralan.AdSoyad
+                            @if (t.Tip != "Duzeltme")
+                            {
+                                <div class="small" id="devralanOnay">
+                                    @if (t.DevralanOnayTarihi is null) { <span class="text-warning-emphasis">Onay bekleniyor</span> }
+                                    else { <span class="text-success">✓ Onayladı · @Zaman(t.DevralanOnayTarihi)</span> }
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                    <tr><th class="fw-normal text-muted">Kilometre</th><td class="fw-semibold">@e.Km.ToString("N0", tr) km</td></tr>
+                    <tr><th class="fw-normal text-muted">Yakıt</th><td>@Etiketler.Yakit.Ad(e.YakitSeviyesi)</td></tr>
+                    <tr><th class="fw-normal text-muted">Temizlik</th><td>@Etiketler.Temizlik.Ad(e.TemizlikDurumu)</td></tr>
+                    <tr>
+                        <th class="fw-normal text-muted">Hasar</th>
+                        <td>
+                            @if (e.HasarVarMi) { <span class="badge text-bg-danger">Var</span> <div class="small mt-1">@e.HasarAciklama</div> }
+                            else { <span>Yok</span> }
+                        </td>
+                    </tr>
+                    @if (!string.IsNullOrEmpty(e.Notlar))
+                    {
+                        <tr><th class="fw-normal text-muted">Notlar</th><td>@e.Notlar</td></tr>
+                    }
+                    <tr><th class="fw-normal text-muted">Kaydeden</th><td>@t.Olusturan.AdSoyad <div class="small text-muted">@Zaman(t.KayitZamani)</div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-body"><h2 class="h6 mb-0">Fotoğraflar</h2></div>
+            <div class="card-body">
+                @if (Model.Fotograflar.Count == 0)
+                {
+                    <p class="text-muted mb-0">
+                        @(t.Tip == "Duzeltme" ? "Düzeltme tutanağında fotoğraf yoktur; fotoğraflar düzeltilen tutanakta durur." : "Fotoğraf yok.")
+                    </p>
+                }
+                else
+                {
+                    <div class="foto-izgara">
+                        @foreach (var f in Model.Fotograflar)
+                        {
+                            <figure>
+                                <a href="/Tutanak/Fotograf/@f.Id" target="_blank" rel="noopener">
+                                    <img src="/Tutanak/Fotograf/@f.Id" alt="@Etiketler.FotografKonumu(f.Konum)" loading="lazy" />
+                                </a>
+                                <figcaption>@Etiketler.FotografKonumu(f.Konum) · @((f.Boyut / 1024).ToString("N0", tr)) KB</figcaption>
+                            </figure>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/tutanak-detay.js" asp-append-version="true"></script>
+}

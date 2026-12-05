@@ -1,0 +1,11 @@
+@* İşlem sonrası tek seferlik mesajlar (TempData: bir sonraki sayfada gösterilir, sonra silinir) *@
+@foreach (var (anahtar, renk) in new[] { ("Basari", "success"), ("Hata", "danger"), ("Bilgi", "info") })
+{
+    if (TempData[anahtar] is string mesaj && !string.IsNullOrEmpty(mesaj))
+    {
+        <div class="alert alert-@renk alert-dismissible fade show" role="alert">
+            @mesaj
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+}

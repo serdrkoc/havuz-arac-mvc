@@ -1,0 +1,32 @@
+@model AracFormModel
+<input type="hidden" asp-for="Id" />
+<div class="row g-3">
+    <div class="col-sm-6">
+        <label asp-for="Plaka" class="form-label"></label>
+        <input asp-for="Plaka" class="form-control text-uppercase" placeholder="34 ABC 123" />
+        <span asp-validation-for="Plaka" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="MarkaModel" class="form-label"></label>
+        <input asp-for="MarkaModel" class="form-control" />
+        <span asp-validation-for="MarkaModel" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="ModelYili" class="form-label"></label>
+        <input asp-for="ModelYili" type="number" class="form-control" />
+        <span asp-validation-for="ModelYili" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="GuncelKm" class="form-label"></label>
+        <input asp-for="GuncelKm" type="number" class="form-control" />
+        <span asp-validation-for="GuncelKm" class="text-danger small"></span>
+        <div class="form-text">Normalde tutanak onaylandıkça kendiliğinden güncellenir.</div>
+    </div>
+    <div class="col-12">
+        <div class="form-check form-switch">
+            <input asp-for="Aktif" class="form-check-input" />
+            <label asp-for="Aktif" class="form-check-label"></label>
+        </div>
+        <div class="form-text">Aktif yapılırsa havuzdaki diğer araç pasife alınır.</div>
+    </div>
+</div>

@@ -1,0 +1,87 @@
+@model List<TutanakListeSatiri>
+@{
+    ViewData["Title"] = "Tutanaklar";
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Devir tutanakları</h1>
+        <p class="text-muted small mb-0">Tamamlanan tutanak değiştirilemez; hatalı kayıt, düzeltme tutanağıyla düzeltilir.</p>
+    </div>
+    @if (User.IslemYapabilir())
+    {
+        <a asp-action="Olustur" class="btn btn-primary">+ Devir tutanağı aç</a>
+    }
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-6">
+                @* jQuery ile anlık filtre: sunucuya gitmeden tablo satırları gizlenir/gösterilir *@
+                <input type="search" id="tutanakAra" class="form-control form-control-sm" placeholder="Ara: kişi, numara, tarih…" aria-label="Tutanaklarda ara" />
+            </div>
+            <div class="col-md-6 d-flex gap-2 justify-content-md-end align-items-center">
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" id="sadeceBekleyenler" />
+                    <label class="form-check-label small" for="sadeceBekleyenler">Yalnızca onay bekleyenler</label>
+                </div>
+                <span class="badge text-bg-secondary" id="gorunenSayi">@Model.Count kayıt</span>
+            </div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0" id="tutanakTablosu">
+            <thead class="table-light">
+                <tr>
+                    <th>No</th>
+                    <th>Tip</th>
+                    <th>Devir zamanı</th>
+                    <th>Devreden → Devralan</th>
+                    <th class="text-end">Km</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    var t = s.Tutanak;
+                    <tr data-durum="@t.Durum" class="@(s.OnayimiBekliyor ? "table-warning" : "")">
+                        <td class="fw-semibold">#@t.TutanakNo</td>
+                        <td>
+                            @Etiketler.TutanakTipi.Ad(t.Tip)
+                            @if (t.DuzeltilenTutanak is not null)
+                            {
+                                <span class="text-muted small">(#@t.DuzeltilenTutanak.TutanakNo)</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">@t.DevirTarihi.ToString("dd.MM.yyyy HH:mm", tr)</td>
+                        <td>@(t.Devreden?.AdSoyad ?? "—") → @t.Devralan.AdSoyad</td>
+                        <td class="text-end text-nowrap">
+                            @s.Etkin.Km.ToString("N0", tr)
+                            @if (s.Etkin.Duzeltme is not null)
+                            {
+                                <span class="badge text-bg-info" title="#@s.Etkin.Duzeltme.TutanakNo ile düzeltildi">düzeltildi</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge @Etiketler.TutanakDurumRengi(t.Durum)">@Etiketler.TutanakDurumu.Ad(t.Durum)</span>
+                            @if (s.OnayimiBekliyor)
+                            {
+                                <span class="badge text-bg-danger">Onayınız bekleniyor</span>
+                            }
+                        </td>
+                        <td class="text-end"><a asp-action="Detay" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">Detay</a></td>
+                    </tr>
+                }
+                <tr id="sonucYok" class="d-none"><td colspan="7" class="text-center text-muted py-4">Aramaya uyan tutanak yok.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/tutanak-liste.js" asp-append-version="true"></script>
+}

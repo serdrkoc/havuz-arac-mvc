@@ -1,0 +1,39 @@
+@model GirisModel
+@{
+    ViewData["Title"] = "Giriş";
+}
+<div class="card shadow-sm kimlik-karti mx-auto mt-md-4">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-1">Giriş yap</h1>
+        <p class="text-muted mb-4">Havuz aracının takvimi, devir tutanakları ve onayları.</p>
+
+        <form asp-action="Giris" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+            <input type="hidden" asp-for="DonusAdresi" />
+
+            <div class="mb-3">
+                <label asp-for="Eposta" class="form-label"></label>
+                <input asp-for="Eposta" class="form-control" autocomplete="username" autofocus placeholder="ad.soyad@dtechcloud.com" />
+                <span asp-validation-for="Eposta" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Sifre" class="form-label"></label>
+                <input asp-for="Sifre" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Sifre" class="text-danger small"></span>
+            </div>
+            <div class="form-check mb-4">
+                <input asp-for="BeniHatirla" class="form-check-input" />
+                <label asp-for="BeniHatirla" class="form-check-label"></label>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Giriş yap</button>
+        </form>
+
+        <p class="text-center text-muted small mt-4 mb-0">
+            Hesabınız yok mu? <a asp-action="Kayit">Kayıt olun</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

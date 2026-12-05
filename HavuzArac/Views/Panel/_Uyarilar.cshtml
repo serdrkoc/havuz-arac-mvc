@@ -1,0 +1,18 @@
+@model List<Uyari>
+@if (Model.Count == 0)
+{
+    <p class="text-muted mb-0">Şu an dikkat gerektiren bir durum yok.</p>
+}
+else
+{
+    @foreach (var u in Model)
+    {
+        <div class="alert alert-@u.Seviye d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2" role="alert">
+            <span>@u.Metin</span>
+            @if (u.Baglanti is not null)
+            {
+                <a href="@u.Baglanti" class="btn btn-sm btn-light">@(u.BaglantiMetni ?? "Git")</a>
+            }
+        </div>
+    }
+}

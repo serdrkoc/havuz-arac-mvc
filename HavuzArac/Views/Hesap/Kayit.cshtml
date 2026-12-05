@@ -1,0 +1,54 @@
+@model KayitModel
+@{
+    ViewData["Title"] = "Kayıt ol";
+}
+<div class="card shadow-sm kimlik-karti mx-auto mt-md-4">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-1">Kayıt ol</h1>
+        <p class="text-muted mb-4">
+            Yeni hesaplar <strong>İzleyici</strong> olarak açılır: takvimi ve tutanakları görürsünüz.
+            Araç kullanabilmek için filo yöneticisinin sizi sürücü yapması gerekir.
+        </p>
+
+        <form asp-action="Kayit" method="post" id="kayitFormu" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="AdSoyad" class="form-label"></label>
+                <input asp-for="AdSoyad" class="form-control" autocomplete="name" autofocus />
+                <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Eposta" class="form-label"></label>
+                <input asp-for="Eposta" class="form-control" autocomplete="email" />
+                <span asp-validation-for="Eposta" class="text-danger small"></span>
+                @* jQuery + AJAX: e-posta yazılırken kullanılabilirliği gösterilir (kayit.js) *@
+                <div id="epostaDurumu" class="small mt-1" aria-live="polite"></div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Sifre" class="form-label"></label>
+                <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                <div class="progress mt-2" style="height: 4px;" aria-hidden="true">
+                    <div id="sifreGucu" class="progress-bar" style="width: 0%"></div>
+                </div>
+                <div id="sifreGucuMetni" class="form-text">En az 8 karakter.</div>
+                <span asp-validation-for="Sifre" class="text-danger small"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="SifreTekrar" class="form-label"></label>
+                <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="SifreTekrar" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100" id="kayitDugmesi">Hesap oluştur</button>
+        </form>
+
+        <p class="text-center text-muted small mt-4 mb-0">
+            Zaten hesabınız var mı? <a asp-action="Giris">Giriş yapın</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/kayit.js" asp-append-version="true"></script>
+}

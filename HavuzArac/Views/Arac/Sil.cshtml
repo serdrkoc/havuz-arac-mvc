@@ -1,0 +1,26 @@
+@model Arac
+@{
+    ViewData["Title"] = $"{Model.Plaka} sil";
+    var tutanakSayisi = (int)ViewBag.TutanakSayisi;
+}
+<div class="card shadow-sm border-danger mx-auto" style="max-width: 560px;">
+    <div class="card-body p-4">
+        <h1 class="h4 text-danger">@Model.Plaka silinsin mi?</h1>
+        <p>@Model.MarkaModel · @Model.GuncelKm.ToString("N0") km</p>
+        @if (tutanakSayisi > 0)
+        {
+            <div class="alert alert-warning">
+                Bu araçla <strong>@tutanakSayisi</strong> tutanak kayıtlı; geçmiş bozulmasın diye silinemez.
+                Kullanımdan kaldırmak için <a asp-action="Duzenle" asp-route-id="@Model.Id">düzenleyip pasife alın</a>.
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">Geri</a>
+        }
+        else
+        {
+            <form asp-action="Sil" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">Evet, sil</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </form>
+        }
+    </div>
+</div>

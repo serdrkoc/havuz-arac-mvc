@@ -1,0 +1,53 @@
+@model KullaniciFormModel
+@{
+    var yeni = Model.Id == 0;
+}
+<input type="hidden" asp-for="Id" />
+<div class="row g-3">
+    <div class="col-sm-6">
+        <label asp-for="AdSoyad" class="form-label"></label>
+        <input asp-for="AdSoyad" class="form-control" />
+        <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Eposta" class="form-label"></label>
+        <input asp-for="Eposta" class="form-control" />
+        <span asp-validation-for="Eposta" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="RolId" class="form-label"></label>
+        <select asp-for="RolId" class="form-select" asp-items="(Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.Roller"></select>
+        <span asp-validation-for="RolId" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6" id="siraAlani">
+        <label asp-for="RotasyonSirasi" class="form-label"></label>
+        <input asp-for="RotasyonSirasi" type="number" min="1" max="50" class="form-control" />
+        <span asp-validation-for="RotasyonSirasi" class="text-danger small"></span>
+        <div class="form-text">Boş bırakılırsa kişi rotasyona girmez.</div>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Sifre" class="form-label">@(yeni ? "Şifre" : "Yeni şifre (isteğe bağlı)")</label>
+        <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Sifre" class="text-danger small"></span>
+        @if (!yeni) { <div class="form-text">Boş bırakılırsa şifre değişmez.</div> }
+    </div>
+    <div class="col-sm-6 d-flex align-items-end">
+        <div class="form-check form-switch mb-2">
+            <input asp-for="Aktif" class="form-check-input" />
+            <label asp-for="Aktif" class="form-check-label"></label>
+        </div>
+    </div>
+</div>
+<script>
+    // İzleyici rotasyonda olamaz: rol İzleyici seçilince sıra alanı gizlenir (DOM)
+    document.addEventListener('DOMContentLoaded', function () {
+        var IZLEYICI = '@Roller.IzleyiciId';
+        function guncelle() {
+            var izleyici = $("#RolId").val() === IZLEYICI;
+            $('#siraAlani').toggle(!izleyici);
+            if (izleyici) $('#RotasyonSirasi').val('');
+        }
+        $("#RolId").on('change', guncelle);
+        guncelle();
+    });
+</script>

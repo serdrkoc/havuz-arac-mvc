@@ -1,0 +1,19 @@
+@model Musaitsizlik
+@{
+    var gecmis = Model.BitisTarihi < Saat.Bugun;
+    var gun = Model.BitisTarihi.DayNumber - Model.BaslangicTarihi.DayNumber + 1;
+}
+<tr data-id="@Model.Id" class="@(gecmis ? "text-muted" : "")">
+    @if (User.YoneticiMi()) { <td>@Model.Kullanici.AdSoyad</td> }
+    <td class="text-nowrap">
+        @Model.BaslangicTarihi.ToString("dd.MM.yyyy") – @Model.BitisTarihi.ToString("dd.MM.yyyy")
+        <span class="text-muted small">(@gun gün)</span>
+        @if (gecmis) { <span class="badge text-bg-light border">Geçmiş</span> }
+    </td>
+    <td>@Etiketler.MusaitsizlikNedeni.Ad(Model.Neden)</td>
+    <td>@Model.Aciklama</td>
+    <td class="text-end text-nowrap">
+        <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+        <button type="button" class="btn btn-sm btn-outline-danger sil-dugmesi" data-id="@Model.Id">Sil</button>
+    </td>
+</tr>

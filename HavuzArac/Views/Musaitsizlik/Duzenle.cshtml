@@ -1,0 +1,48 @@
+@model MusaitsizlikFormModel
+@{
+    ViewData["Title"] = "Müsaitsizlik düzenle";
+}
+<div class="card shadow-sm mx-auto" style="max-width: 620px;">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-4">Müsaitsizlik kaydını düzenle</h1>
+        <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post" novalidate>
+            <input type="hidden" asp-for="Id" />
+            @if (User.YoneticiMi())
+            {
+                <div class="mb-3">
+                    <label asp-for="KullaniciId" class="form-label"></label>
+                    <select asp-for="KullaniciId" class="form-select" asp-items="(Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.Suruculer"></select>
+                </div>
+            }
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="BaslangicTarihi" class="form-label"></label>
+                    <input asp-for="BaslangicTarihi" type="date" class="form-control" />
+                    <span asp-validation-for="BaslangicTarihi" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="BitisTarihi" class="form-label"></label>
+                    <input asp-for="BitisTarihi" type="date" class="form-control" />
+                    <span asp-validation-for="BitisTarihi" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Neden" class="form-label"></label>
+                <select asp-for="Neden" class="form-select" asp-items="Etiketler.MusaitsizlikNedeni.Secenekler(Model.Neden)"></select>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Aciklama" class="form-label"></label>
+                <input asp-for="Aciklama" class="form-control" />
+                <span asp-validation-for="Aciklama" class="text-danger small"></span>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

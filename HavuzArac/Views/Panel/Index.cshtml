@@ -1,0 +1,166 @@
+@model PanelModel
+@{
+    ViewData["Title"] = "Panel";
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">Panel</h1>
+    @if (User.IslemYapabilir())
+    {
+        <a asp-controller="Tutanak" asp-action="Olustur" class="btn btn-primary">+ Devir tutanağı aç</a>
+    }
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card ozet-kart h-100 shadow-sm">
+            <div class="card-body">
+                <div class="etiket">Havuz aracı</div>
+                @if (Model.Arac is null)
+                {
+                    <div class="deger text-muted">—</div>
+                    <div class="small text-muted">Aktif araç tanımlı değil</div>
+                }
+                else
+                {
+                    <div class="deger">@Model.Arac.Plaka</div>
+                    <div class="small text-muted">@Model.Arac.MarkaModel · <span class="fw-semibold">@Model.Arac.GuncelKm.ToString("N0", tr) km</span></div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card ozet-kart h-100 shadow-sm">
+            <div class="card-body">
+                <div class="etiket">Araç kimde</div>
+                <div class="deger">@(Model.AracKimde?.AdSoyad ?? "—")</div>
+                @if (Model.AracKimdeSince is not null)
+                {
+                    <div class="small text-muted">@Model.AracKimdeSince.Value.ToString("dd MMMM yyyy, HH:mm", tr)'den beri</div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card ozet-kart h-100 shadow-sm">
+            <div class="card-body">
+                <div class="etiket">Bu hafta</div>
+                @if (Model.BuHafta is null)
+                {
+                    <div class="deger text-muted">—</div>
+                    <div class="small text-muted">Takvimde bu hafta yok</div>
+                }
+                else
+                {
+                    <div class="deger">@(Model.BuHafta.FiiliSurucu?.AdSoyad ?? "—")</div>
+                    <div class="small text-muted">
+                        @Model.BuHafta.HaftaBaslangic.ToString("dd.MM", tr) – @Model.BuHafta.HaftaBitis.ToString("dd.MM.yyyy", tr)
+                        @if (!RotasyonServisi.DevirBeklenir(Model.BuHafta))
+                        {
+                            <span class="badge @Etiketler.AtamaDurumRengi(Model.BuHafta.Durum)">@Etiketler.AtamaDurumu.Ad(Model.BuHafta.Durum)</span>
+                        }
+                        else if (Model.BuHaftaDevirYapildi)
+                        {
+                            <span class="badge text-bg-success">Devir kaydedildi</span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card ozet-kart h-100 shadow-sm">
+            <div class="card-body">
+                <div class="etiket">Sonraki devir</div>
+                @{ var sonraki = Model.SonrakiHaftalar.FirstOrDefault(h => RotasyonServisi.DevirBeklenir(h)); }
+                @if (sonraki is null)
+                {
+                    <div class="deger text-muted">—</div>
+                }
+                else
+                {
+                    <div class="deger">@(sonraki.FiiliSurucu?.AdSoyad ?? "—")</div>
+                    <div class="small text-muted">@sonraki.HaftaBaslangic.ToString("dd MMMM dddd, HH:mm", tr)</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <section class="card shadow-sm h-100">
+            <div class="card-header bg-body d-flex align-items-center justify-content-between">
+                <h2 class="h6 mb-0">Uyarılar</h2>
+                <div class="d-flex align-items-center gap-2">
+                    <small class="text-muted" id="uyariZamani"></small>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="uyarilariYenile">Yenile</button>
+                </div>
+            </div>
+            <div class="card-body" id="uyarilar">
+                <partial name="_Uyarilar" model="Model.Uyarilar" />
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-5">
+        <section class="card shadow-sm mb-4">
+            <div class="card-header bg-body"><h2 class="h6 mb-0">Yaklaşan haftalar</h2></div>
+            <ul class="list-group list-group-flush">
+                @foreach (var h in Model.SonrakiHaftalar)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>
+                            <span class="text-muted small me-2">@h.HaftaBaslangic.ToString("dd.MM", tr)</span>
+                            @(h.FiiliSurucu?.AdSoyad ?? "—")
+                            @if (h.Durum == "TakasEdildi")
+                            {
+                                <span class="planlanan-ustu-cizili ms-1">@h.PlanlananSurucu.AdSoyad</span>
+                            }
+                        </span>
+                        <span class="badge @Etiketler.AtamaDurumRengi(h.Durum)">@Etiketler.AtamaDurumu.Ad(h.Durum)</span>
+                    </li>
+                }
+                @if (Model.SonrakiHaftalar.Count == 0)
+                {
+                    <li class="list-group-item text-muted">Takvimde ileri tarihli hafta yok.</li>
+                }
+            </ul>
+        </section>
+
+        <section class="card shadow-sm">
+            <div class="card-header bg-body"><h2 class="h6 mb-0">Kullanım dengesi</h2></div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Sıra</th>
+                            <th>Sürücü</th>
+                            <th class="text-end">Hafta</th>
+                            <th class="text-end">Fiili gün</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.KullanimDengesi)
+                        {
+                            <tr>
+                                <td>@s.Sira</td>
+                                <td>@s.AdSoyad</td>
+                                <td class="text-end">@s.HaftaSayisi</td>
+                                <td class="text-end">@s.FiiliGun</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-body small text-muted">
+                <strong>Fiili gün</strong>, devirden devire geçen gerçek süredir; teslim gecikirse burada görünür.
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

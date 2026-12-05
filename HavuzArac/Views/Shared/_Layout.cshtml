@@ -1,0 +1,107 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Havuz Aracı Takip</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="bg-body-tertiary">
+    @{
+        var girisli = User.Identity?.IsAuthenticated == true;
+        var controller = ViewContext.RouteData.Values["controller"] as string;
+        string Aktif(string c) => controller == c ? "active" : "";
+    }
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+            <div class="container">
+                <a class="navbar-brand fw-semibold" asp-controller="Panel" asp-action="Index">
+                    <span class="marka-isaret me-1" aria-hidden="true"></span>Havuz Aracı Takip
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+                        aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="anaMenu">
+                    @if (girisli)
+                    {
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item"><a class="nav-link @Aktif("Panel")" asp-controller="Panel" asp-action="Index">Panel</a></li>
+                            <li class="nav-item"><a class="nav-link @Aktif("Takvim")" asp-controller="Takvim" asp-action="Index">Takvim</a></li>
+                            <li class="nav-item"><a class="nav-link @Aktif("Tutanak")" asp-controller="Tutanak" asp-action="Index">Tutanaklar</a></li>
+                            @if (User.IslemYapabilir())
+                            {
+                                <li class="nav-item"><a class="nav-link @Aktif("Musaitsizlik")" asp-controller="Musaitsizlik" asp-action="Index">Müsaitsizlik</a></li>
+                            }
+                            @if (User.YoneticiMi())
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle @(controller is "Arac" or "Kullanici" ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="Arac" asp-action="Index">Araçlar</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Kullanici" asp-action="Index">Kullanıcılar</a></li>
+                                    </ul>
+                                </li>
+                            }
+                        </ul>
+                        <ul class="navbar-nav">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    @User.Identity!.Name
+                                    <span class="badge rounded-pill text-bg-light ms-1">@RolEtiketi()</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" asp-controller="Hesap" asp-action="SifreDegistir">Şifre değiştir</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-controller="Hesap" asp-action="Cikis" method="post" class="m-0">
+                                            <button type="submit" class="dropdown-item">Çıkış yap</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    }
+                    else
+                    {
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"] as string == "Giris" ? "active" : "")" asp-controller="Hesap" asp-action="Giris">Giriş</a></li>
+                            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"] as string == "Kayit" ? "active" : "")" asp-controller="Hesap" asp-action="Kayit">Kayıt ol</a></li>
+                        </ul>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container pb-5" role="main">
+        @* AJAX isteklerinin CSRF anahtarı buradan okunur (wwwroot/js/site.js) *@
+        <div id="csrf" hidden>@Html.AntiForgeryToken()</div>
+
+        <div id="bildirimAlani">
+            <partial name="_Bildirimler" />
+        </div>
+        @RenderBody()
+    </main>
+
+    <footer class="border-top bg-body py-3 text-muted small">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span>Havuz Aracı Takip · ASP.NET Core MVC</span>
+            <span>BLM5227 Web Programlama Projesi · 2026</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+@functions {
+    private string RolEtiketi() =>
+        User.IsInRole(Roller.FiloYoneticisi) ? "Filo Yöneticisi"
+        : User.IsInRole(Roller.Surucu) ? "Sürücü"
+        : "İzleyici";
+}

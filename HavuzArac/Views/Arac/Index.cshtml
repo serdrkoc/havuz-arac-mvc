@@ -1,0 +1,54 @@
+@model List<Arac>
+@{
+    ViewData["Title"] = "Araçlar";
+    var tutanakSayilari = (Dictionary<int, int>)ViewBag.TutanakSayilari;
+}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Araçlar</h1>
+        <p class="text-muted small mb-0">Havuzda aynı anda tek araç aktiftir. Araç değişince eskisi pasife alınır; geçmiş tutanakları ona bağlı kalır.</p>
+    </div>
+    <a asp-action="Olustur" class="btn btn-primary">+ Araç ekle</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Plaka</th>
+                    <th>Marka / model</th>
+                    <th>Model yılı</th>
+                    <th class="text-end">Güncel km</th>
+                    <th class="text-end">Tutanak</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@a.Plaka</td>
+                        <td>@a.MarkaModel</td>
+                        <td>@(a.ModelYili?.ToString() ?? "—")</td>
+                        <td class="text-end">@a.GuncelKm.ToString("N0")</td>
+                        <td class="text-end">@tutanakSayilari.GetValueOrDefault(a.Id)</td>
+                        <td>
+                            @if (a.Aktif) { <span class="badge text-bg-success">Aktif</span> }
+                            else { <span class="badge text-bg-secondary">Pasif</span> }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Duzenle" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-action="Sil" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Kayıtlı araç yok.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

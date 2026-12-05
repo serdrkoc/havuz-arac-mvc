@@ -1,0 +1,91 @@
+@model TakasFormModel
+@{
+    ViewData["Title"] = "Takvim";
+    var satirlar = (List<TakvimSatiri>)ViewBag.Satirlar;
+    var takasEdilebilir = ViewBag.TakasEdilebilir as List<Atama>;
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Rotasyon takvimi</h1>
+        <p class="text-muted mb-0 small">Araç her <strong>Pazartesi 18:00</strong>'de el değiştirir. Takas edilen haftada hak sahibi üstü çizili görünür.</p>
+    </div>
+    @if (User.YoneticiMi())
+    {
+        <form asp-action="Uzat" method="post">
+            <button type="submit" class="btn btn-outline-primary btn-sm">Takvimi 12 hafta ileri uzat</button>
+        </form>
+    }
+</div>
+
+@if (User.YoneticiMi() && takasEdilebilir is not null)
+{
+    <section class="card shadow-sm mb-4">
+        <div class="card-header bg-body"><h2 class="h6 mb-0">Hafta takası</h2></div>
+        <div class="card-body">
+            <form asp-action="Takas" method="post" id="takasFormu" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label asp-for="BirinciAtamaId" class="form-label small"></label>
+                    <select asp-for="BirinciAtamaId" class="form-select hafta-secimi" required>
+                        <option value="">Seçin…</option>
+                        @foreach (var a in takasEdilebilir)
+                        {
+                            <option value="@a.Id">@a.HaftaBaslangic.ToString("dd.MM.yyyy") · @a.FiiliSurucu?.AdSoyad</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="IkinciAtamaId" class="form-label small"></label>
+                    <select asp-for="IkinciAtamaId" class="form-select hafta-secimi" required>
+                        <option value="">Seçin…</option>
+                        @foreach (var a in takasEdilebilir)
+                        {
+                            <option value="@a.Id">@a.HaftaBaslangic.ToString("dd.MM.yyyy") · @a.FiiliSurucu?.AdSoyad</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="Neden" class="form-label small"></label>
+                    <select asp-for="Neden" class="form-select" asp-items="Etiketler.MusaitsizlikNedeni.Secenekler(Model.Neden)"></select>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Aciklama" class="form-label small"></label>
+                    <input asp-for="Aciklama" class="form-control" placeholder="İsteğe bağlı" />
+                </div>
+                <div class="col-md-1 d-grid">
+                    <button type="submit" class="btn btn-primary" id="takasDugmesi" disabled>Takas</button>
+                </div>
+                <div class="col-12 small" id="takasOzeti" aria-live="polite"></div>
+            </form>
+        </div>
+    </section>
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body text-center">
+        <button type="button" class="btn btn-link btn-sm" id="oncekiHaftalar">↑ Önceki 8 hafta</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 takvim">
+            <thead class="table-light">
+                <tr>
+                    <th>Hafta</th>
+                    <th>Sürücü</th>
+                    <th>Durum</th>
+                    <th>Devir</th>
+                    <th>Not</th>
+                </tr>
+            </thead>
+            <tbody id="haftaSatirlari">
+                <partial name="_HaftaSatirlari" model="satirlar" />
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-body text-center">
+        <button type="button" class="btn btn-link btn-sm" id="sonrakiHaftalar">↓ Sonraki 8 hafta</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/takvim.js" asp-append-version="true"></script>
+}
