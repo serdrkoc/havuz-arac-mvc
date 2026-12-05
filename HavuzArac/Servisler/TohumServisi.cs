@@ -9,9 +9,9 @@ namespace HavuzArac.Servisler;
 /// şifresinden özet üretilir.
 ///
 /// NEDEN SQL BETİĞİNDE DEĞİL: şifre özeti betiğe yazılsaydı depoya girerdi.
-/// Başlangıç şifresi yalnızca kullanıcı sırlarında (yerel) ve Azure uygulama
-/// ayarında (canlı) durur. Kullanıcılar ilk girişten sonra şifrelerini
-/// "Şifre değiştir" sayfasından değiştirir.
+/// Başlangıç şifresi yalnızca kurulum sırasında, kullanıcı sırlarında
+/// (user-secrets) ya da uygulama ayarında durur. Kullanıcılar ilk girişten
+/// sonra şifrelerini "Şifre değiştir" sayfasından değiştirir.
 /// </summary>
 public static class TohumServisi
 {
@@ -21,19 +21,16 @@ public static class TohumServisi
         var gunluk = kapsam.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("Tohum");
         var sifre = kapsam.ServiceProvider.GetRequiredService<IConfiguration>()["Tohum:BaslangicSifresi"];
 
+        // Şifre tanımlı değilse veritabanına hiç gidilmez: sunucusuz (serverless)
+        // veritabanı, uygulama her yeniden başladığında boş yere uyandırılmasın.
+        // Şifreler bir kez atandıktan sonra bu ayar kaldırılabilir.
+        if (string.IsNullOrWhiteSpace(sifre)) return;
+
         try
         {
             var db = kapsam.ServiceProvider.GetRequiredService<HavuzAracContext>();
             var sifresizler = await db.Kullanici.Where(k => k.SifreHash == null).ToListAsync();
             if (sifresizler.Count == 0) return;
-
-            if (string.IsNullOrWhiteSpace(sifre))
-            {
-                gunluk.LogWarning(
-                    "{Sayi} kullanıcının şifresi yok ve Tohum:BaslangicSifresi tanımlı değil; bu kullanıcılar giriş yapamaz.",
-                    sifresizler.Count);
-                return;
-            }
 
             var sifreServisi = kapsam.ServiceProvider.GetRequiredService<SifreServisi>();
             foreach (var kullanici in sifresizler)

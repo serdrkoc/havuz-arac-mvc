@@ -19,9 +19,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<HavuzAracContext>(secenek =>
     secenek.UseSqlServer(
         builder.Configuration.GetConnectionString("HavuzArac"),
-        // Sunucusuz veritabanı boştayken uyur; ilk bağlantı uyanırken
-        // geçici hata verebilir — EF birkaç kez yeniden dener.
-        sql => sql.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(10), errorNumbersToAdd: null)));
+        // Sunucusuz veritabanı 1 saat boşta kalınca uyur; uyanması bir
+        // dakikayı bulabilir. EF bu sürede artan aralıklarla (1, 3, 7, 15,
+        // 20... sn; toplam ~2 dk) yeniden dener, kullanıcı hata görmez.
+        sql => sql.EnableRetryOnFailure(maxRetryCount: 8, maxRetryDelay: TimeSpan.FromSeconds(20), errorNumbersToAdd: null)));
 
 // ------------------------------------------------------- uygulama servisleri
 builder.Services.AddSingleton<SifreServisi>();
