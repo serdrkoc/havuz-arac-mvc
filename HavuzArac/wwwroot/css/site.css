@@ -40,3 +40,7 @@ tr.yeni-satir > * { animation: vurgu 2s ease-out; }
 
 .km-farki { font-size: .85rem; }
 .table td, .table th { vertical-align: middle; }
+
+/* Kart içindeki tablolar: ilk/son sütun kart başlığıyla aynı hizada başlasın */
+.card .table > :not(caption) > * > :first-child { padding-left: 1rem; }
+.card .table > :not(caption) > * > :last-child { padding-right: 1rem; }

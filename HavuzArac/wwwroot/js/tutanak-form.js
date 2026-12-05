@@ -94,6 +94,9 @@ $(function () {
                 URL.revokeObjectURL(url);
                 tuval.toBlob(function (blob) {
                     if (!blob) { reddet(); return; }
+                    // Zaten küçük bir JPEG yeniden sıkıştırılınca büyüyebilir:
+                    // o durumda asıl dosya olduğu gibi gönderilir.
+                    if (oran === 1 && dosya.type === 'image/jpeg' && blob.size >= dosya.size) { coz(dosya); return; }
                     var ad = dosya.name.replace(/\.[^.]+$/, '') + '.jpg';
                     coz(new File([blob], ad, { type: 'image/jpeg' }));
                 }, 'image/jpeg', KALITE);
@@ -120,7 +123,9 @@ $(function () {
 
                 var toplam = kucukler.reduce(function (t, d) { return t + d.size; }, 0);
                 var onceki = dosyalar.reduce(function (t, d) { return t + d.size; }, 0);
-                $bilgi.text(Math.round(onceki / 1024) + ' KB → ' + Math.round(toplam / 1024) + ' KB');
+                $bilgi.text(toplam < onceki
+                    ? Math.round(onceki / 1024) + ' KB → ' + Math.round(toplam / 1024) + ' KB'
+                    : Math.round(toplam / 1024) + ' KB');
 
                 var $img = $alan.find('img.onizleme');
                 if ($img.length) {
