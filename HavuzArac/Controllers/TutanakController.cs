@@ -163,6 +163,7 @@ public class TutanakController(HavuzAracContext db, TutanakServisi servis) : Con
 
         var fotograflar = await FotograflariOkuAsync(new HashSet<string>());
         if (!form.HasarVarMi) fotograflar.RemoveAll(f => f.Konum == "hasar");
+        AyniFotografDenetle(fotograflar.Select(f => (f.Konum, f.Sha256)));
         if (!ModelState.IsValid || baglam is null)
             return View("Form", new TutanakFormSayfasi { Form = form, Haftalar = haftalar, Baglam = baglam, Mod = "Olustur" });
 
@@ -234,6 +235,15 @@ public class TutanakController(HavuzAracContext db, TutanakServisi servis) : Con
         KmVeTarihDenetle(form, t.Arac.GuncelKm, t.Atama);
         var mevcut = await FotografBilgileriAsync(t.Id);
         var yeniFotograflar = await FotograflariOkuAsync(mevcut.Select(f => f.Konum).ToHashSet());
+
+        // Yeni gelenler + değiştirilmeyen eski fotoğraflar birlikte denetlenir
+        var degisecek = yeniFotograflar.Select(f => f.Konum).ToList();
+        var kalanlar = await db.Fotograf.AsNoTracking()
+            .Where(f => f.TutanakId == id && f.Konum != "hasar" && !degisecek.Contains(f.Konum))
+            .Select(f => new { f.Konum, f.Sha256 })
+            .ToListAsync();
+        AyniFotografDenetle(yeniFotograflar.Select(f => (f.Konum, f.Sha256))
+            .Concat(kalanlar.Select(k => (k.Konum, k.Sha256))));
 
         if (!ModelState.IsValid)
             return View("Form", new TutanakFormSayfasi { Form = form, Kaynak = t, Mod = "Duzenle", MevcutFotograflar = mevcut });
@@ -455,6 +465,24 @@ public class TutanakController(HavuzAracContext db, TutanakServisi servis) : Con
             else sonuc.Add(fotograf!);
         }
         return sonuc;
+    }
+
+    /// <summary>
+    /// Aynı fotoğraf (aynı SHA-256 özeti) birden çok zorunlu konuma yüklenemez.
+    /// NEDEN: gerçek kayıtlarda aynı fotoğrafın ön/sağ gibi iki yere yüklendiği
+    /// görüldü; bu, "altı zorunlu fotoğraf" kuralını anlamsız kılar.
+    /// </summary>
+    private void AyniFotografDenetle(IEnumerable<(string Konum, string Sha256)> fotograflar)
+    {
+        var tekrarlar = fotograflar.Where(f => f.Konum != "hasar")
+            .GroupBy(f => f.Sha256)
+            .Where(g => g.Count() > 1);
+        foreach (var grup in tekrarlar)
+        {
+            var adlar = string.Join(", ", grup.Select(f => Etiketler.FotografKonumu(f.Konum)));
+            foreach (var (konum, _) in grup.Skip(1))
+                ModelState.AddModelError("foto_" + konum, $"Aynı fotoğraf birden çok yere yüklenmiş ({adlar}). Her konum için ayrı fotoğraf çekin.");
+        }
     }
 
     private static void FormdanAktar(TutanakFormModel form, Tutanak t, bool devirTarihiDahil = true)

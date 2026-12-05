@@ -123,6 +123,12 @@ try {
     $c = Gonder $muhammet '/Tutanak/Olustur' $f
     Kontrol 'resim olmayan dosya içeriğinden yakalanır' ($c.StatusCode -eq 200 -and $c.Content -like '*yalnızca JPEG*') "$($c.StatusCode)"
 
+    Copy-Item (Join-Path $fotoKlasoru 'on.jpg') (Join-Path $fotoKlasoru 'on-kopya.jpg') -Force
+    $f = TemelForm $j $atama 28350
+    $f['foto_sag'] = Get-Item (Join-Path $fotoKlasoru 'on-kopya.jpg')
+    $c = Gonder $muhammet '/Tutanak/Olustur' $f
+    Kontrol 'aynı fotoğraf iki konuma yüklenemez (SHA-256)' ($c.StatusCode -eq 200 -and $c.Content -like '*Aynı fotoğraf birden çok yere*') "$($c.StatusCode)"
+
     $f = TemelForm $j $atama 28350
     $f['Form.YakitSeviyesi'] = 'Yuzde90'
     $c = Gonder $muhammet '/Tutanak/Olustur' $f
