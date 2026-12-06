@@ -4,7 +4,7 @@
 }
 <div class="card shadow-sm border-danger mx-auto" style="max-width: 560px;">
     <div class="card-body p-4">
-        <h1 class="h4 text-danger">#@Model.TutanakNo numaralı tutanak silinsin mi?</h1>
+        <h1 class="h2 text-danger">#@Model.TutanakNo numaralı tutanak silinsin mi?</h1>
         <p>
             @(Model.Devreden?.AdSoyad ?? "—") → @Model.Devralan.AdSoyad,
             @Model.DevirTarihi.ToString("dd.MM.yyyy HH:mm"), @Model.Km.ToString("N0") km.

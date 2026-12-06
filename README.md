@@ -4,7 +4,7 @@ Dört kişilik bir ekibin ortak kullandığı şirket aracının (havuz aracı) 
 rotasyonunu ve araç devir teslim tutanaklarını yöneten web uygulaması.
 
 **BLM5227 Web Programlama** dönem projesi: ASP.NET Core MVC, veritabanı-önce
-(Database-First) Entity Framework Core, Azure SQL, Bootstrap 5, jQuery ve AJAX.
+(Database-First) Entity Framework Core, Azure SQL, Tabler (Bootstrap 5) şablonu, jQuery ve AJAX.
 
 ## Ne yapar?
 
@@ -29,7 +29,7 @@ rotasyonunu ve araç devir teslim tutanaklarını yöneten web uygulaması.
 | Uygulama çatısı | ASP.NET Core MVC, .NET 10 |
 | Veri erişimi | Entity Framework Core 10 — **Database-First** (`dotnet ef dbcontext scaffold`) |
 | Veritabanı | Azure SQL Database (SQL Server) |
-| Arayüz | Razor görünümleri, Bootstrap 5 |
+| Arayüz | Razor görünümleri, [Tabler](https://github.com/tabler/tabler) 1.8 yönetim paneli şablonu (Bootstrap 5 tabanlı, MIT): koyu yan menü, kartlar; ikonlar [Tabler Icons](https://tabler.io/icons) (MIT) satır içi SVG |
 | İstemci | jQuery, AJAX, DOM işlemleri, `<canvas>` ile fotoğraf küçültme |
 | Kimlik doğrulama | Çerez (cookie) tabanlı; şifreler `PasswordHasher` (PBKDF2) ile özetlenir |
 | E-posta | Azure Communication Services (şifre sıfırlama bağlantısı) |

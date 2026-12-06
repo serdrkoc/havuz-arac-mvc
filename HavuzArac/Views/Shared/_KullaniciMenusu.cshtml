@@ -1,0 +1,38 @@
+@using System.Globalization
+@* Sağ üstteki kullanıcı menüsü. Masaüstünde üst çubukta, telefonda yan menünün
+   başında aynı içerikle iki kez basılır (_Layout.cshtml). *@
+@{
+    var ad = User.Identity!.Name ?? "";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    var parcalar = ad.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var basHarfler = parcalar.Length switch
+    {
+        0 => "?",
+        1 => parcalar[0][..1].ToUpper(tr),
+        _ => (parcalar[0][..1] + parcalar[^1][..1]).ToUpper(tr)
+    };
+    var rol = User.IsInRole(Roller.FiloYoneticisi) ? "Filo Yöneticisi"
+        : User.IsInRole(Roller.Surucu) ? "Sürücü"
+        : "İzleyici";
+}
+<div class="nav-item dropdown">
+    <a href="#" class="nav-link d-flex lh-1 p-0 px-2" data-bs-toggle="dropdown" aria-label="Kullanıcı menüsünü aç" aria-expanded="false">
+        <span class="avatar avatar-sm bg-primary-lt">@basHarfler</span>
+        <div class="d-none d-xl-block ps-2 text-start">
+            <div>@ad</div>
+            <div class="mt-1 small text-secondary">@rol</div>
+        </div>
+    </a>
+    <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+        <div class="dropdown-header d-xl-none">@ad · @rol</div>
+        <a class="dropdown-item" asp-controller="Hesap" asp-action="SifreDegistir">
+            @Ikonlar.Svg("key", "icon dropdown-item-icon") Şifre değiştir
+        </a>
+        <div class="dropdown-divider"></div>
+        <form asp-controller="Hesap" asp-action="Cikis" method="post" class="m-0">
+            <button type="submit" class="dropdown-item">
+                @Ikonlar.Svg("logout", "icon dropdown-item-icon") Çıkış yap
+            </button>
+        </form>
+    </div>
+</div>

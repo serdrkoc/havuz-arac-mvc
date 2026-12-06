@@ -1,0 +1,2 @@
+@tabler/core 1.8.1 (https://github.com/tabler/tabler, MIT) - dist/css/tabler.min.css, dist/js/tabler.min.js
+@tabler/icons 3.55.0 (https://github.com/tabler/tabler-icons, MIT) - menu ikonlari Altyapi/Ikonlar.cs icinde satir ici SVG

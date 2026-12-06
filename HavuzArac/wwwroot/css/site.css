@@ -1,39 +1,54 @@
-/* Havuz Aracı Takip — Bootstrap 5 üzerine küçük eklemeler */
+/* Havuz Aracı Takip — Tabler (Bootstrap 5) şablonu üzerine küçük eklemeler.
+   Tabler, Bootstrap'in CSS değişkenlerini --tblr- önekiyle tanımlar. */
 
-html { font-size: 15px; position: relative; min-height: 100%; }
-@media (min-width: 768px) { html { font-size: 16px; } }
-
-/* Markanın yanındaki küçük işaret */
+/* Marka: mavi kare içinde araç ikonu + ad */
+.marka { display: inline-flex; align-items: center; gap: .6rem; color: inherit; text-decoration: none; font-weight: 600; }
+.marka:hover { text-decoration: none; }
 .marka-isaret {
-  display: inline-block; width: .9rem; height: .9rem; border-radius: 50%;
-  background: #fff; box-shadow: inset 0 0 0 .2rem #0d6efd; vertical-align: -.05rem;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 2rem; height: 2rem; border-radius: .5rem;
+  background: var(--tblr-primary); color: #fff;
 }
+.marka-isaret .icon { width: 1.25rem; height: 1.25rem; margin: 0; }
+.marka-buyuk { font-size: 1.25rem; }
+.marka-buyuk .marka-isaret { width: 2.5rem; height: 2.5rem; border-radius: .65rem; }
+.marka-buyuk .marka-isaret .icon { width: 1.5rem; height: 1.5rem; }
 
-/* Giriş / kayıt kartı */
+/* Sayfa başlığı satırı (başlık + sağda düğmeler) ile içerik arası */
+.page-body .page-title { font-size: 1.5rem; }
+.page-body .page-title + * { margin-top: .25rem; }
+
+/* Giriş, kayıt, şifre sıfırlama: menüsüz sayfaların arka planı ve kartı */
+body.kimlik-sayfasi {
+  background:
+    radial-gradient(60rem 32rem at 0% 0%, rgba(var(--tblr-primary-rgb), .16), transparent 65%),
+    radial-gradient(50rem 30rem at 100% 100%, rgba(var(--tblr-primary-rgb), .12), transparent 65%),
+    var(--tblr-body-bg);
+}
 .kimlik-karti { max-width: 440px; }
 
 /* Panel özet kartları */
-.ozet-kart .deger { font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
-.ozet-kart .etiket { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--bs-secondary-color); }
+.ozet-kart .deger { font-size: 1.35rem; font-weight: 600; line-height: 1.2; }
+.ozet-kart .etiket { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--tblr-secondary); }
 
 /* Takvim */
-.takvim tr.bu-hafta > * { background-color: rgba(13, 110, 253, .08) !important; }
-.takvim tr.gecmis > * { color: var(--bs-secondary-color); }
-.planlanan-ustu-cizili { text-decoration: line-through; color: var(--bs-secondary-color); font-size: .85em; }
+.takvim tr.bu-hafta > * { background-color: rgba(var(--tblr-primary-rgb), .08) !important; }
+.takvim tr.gecmis > * { color: var(--tblr-secondary); }
+.planlanan-ustu-cizili { text-decoration: line-through; color: var(--tblr-secondary); font-size: .85em; }
 
 /* Tutanak fotoğrafları */
 .foto-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .75rem; }
 .foto-izgara figure { margin: 0; }
-.foto-izgara img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .5rem; border: 1px solid var(--bs-border-color); background: var(--bs-secondary-bg); }
-.foto-izgara figcaption { font-size: .8rem; color: var(--bs-secondary-color); margin-top: .25rem; }
+.foto-izgara img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .5rem; border: 1px solid var(--tblr-border-color); background: var(--tblr-bg-surface-secondary); }
+.foto-izgara figcaption { font-size: .8rem; color: var(--tblr-secondary); margin-top: .25rem; }
 
 /* Tutanak formundaki fotoğraf alanları */
-.foto-alan { border: 1px dashed var(--bs-border-color); border-radius: .5rem; padding: .75rem; background: var(--bs-body-bg); height: 100%; }
+.foto-alan { border: 1px dashed var(--tblr-border-color); border-radius: .5rem; padding: .75rem; background: var(--tblr-bg-surface); height: 100%; }
 .foto-alan img.onizleme { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .375rem; margin-top: .5rem; }
-.foto-alan.dolu { border-style: solid; border-color: var(--bs-success); }
+.foto-alan.dolu { border-style: solid; border-color: var(--tblr-success); }
 
 /* AJAX ile eklenen satırın kısa vurgusu */
-@keyframes vurgu { from { background-color: rgba(25, 135, 84, .25); } to { background-color: transparent; } }
+@keyframes vurgu { from { background-color: rgba(var(--tblr-success-rgb), .25); } to { background-color: transparent; } }
 tr.yeni-satir > * { animation: vurgu 2s ease-out; }
 
 .km-farki { font-size: .85rem; }

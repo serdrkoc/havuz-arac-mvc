@@ -12,9 +12,9 @@
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
     <div>
         <a asp-action="Index" class="small text-decoration-none">← Tutanaklar</a>
-        <h1 class="h3 mb-0">
+        <h1 class="page-title">
             #@t.TutanakNo · @Etiketler.TutanakTipi.Ad(t.Tip) tutanağı
-            <span id="durumRozeti" class="badge @Etiketler.TutanakDurumRengi(t.Durum) align-middle fs-6">@Etiketler.TutanakDurumu.Ad(t.Durum)</span>
+            <span id="durumRozeti" class="badge @Etiketler.TutanakDurumRengi(t.Durum) ms-2 fs-6">@Etiketler.TutanakDurumu.Ad(t.Durum)</span>
         </h1>
     </div>
     <div class="d-flex gap-2">
@@ -64,7 +64,7 @@
 <div class="row g-4">
     <div class="col-lg-5">
         <div class="card shadow-sm">
-            <div class="card-header bg-body"><h2 class="h6 mb-0">Bilgiler</h2></div>
+            <div class="card-header"><h2 class="card-title">Bilgiler</h2></div>
             <table class="table mb-0">
                 <tbody>
                     <tr><th class="w-50 fw-normal text-muted">Araç</th><td>@t.Arac.Plaka <span class="text-muted small">@t.Arac.MarkaModel</span></td></tr>
@@ -118,7 +118,7 @@
 
     <div class="col-lg-7">
         <div class="card shadow-sm">
-            <div class="card-header bg-body"><h2 class="h6 mb-0">Fotoğraflar</h2></div>
+            <div class="card-header"><h2 class="card-title">Fotoğraflar</h2></div>
             <div class="card-body">
                 @if (Model.Fotograflar.Count == 0)
                 {

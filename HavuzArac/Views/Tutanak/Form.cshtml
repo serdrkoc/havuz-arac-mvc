@@ -17,7 +17,7 @@
 
 <div class="mb-3">
     <a asp-action="@(olustur ? "Index" : "Detay")" asp-route-id="@(olustur ? (int?)null : k!.Id)" class="small text-decoration-none">← Geri</a>
-    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    <h1 class="page-title">@ViewData["Title"]</h1>
     @if (duzeltme)
     {
         <p class="text-muted small mb-0">Tamamlanmış tutanak değiştirilmez. Düzeltme ayrı bir kayıt olarak eklenir; ilk kayıt geçmişte olduğu gibi kalır.</p>
@@ -32,7 +32,7 @@
     <div class="row g-4">
         <div class="col-lg-5">
             <section class="card shadow-sm mb-4">
-                <div class="card-header bg-body"><h2 class="h6 mb-0">Devir</h2></div>
+                <div class="card-header"><h2 class="card-title">Devir</h2></div>
                 <div class="card-body">
                     @if (olustur)
                     {
@@ -90,7 +90,7 @@
             </section>
 
             <section class="card shadow-sm">
-                <div class="card-header bg-body"><h2 class="h6 mb-0">Araç durumu</h2></div>
+                <div class="card-header"><h2 class="card-title">Araç durumu</h2></div>
                 <div class="card-body">
                     <div class="mb-3">
                         <label asp-for="Form.Km" class="form-label"></label>
@@ -150,7 +150,7 @@
             @if (duzeltme)
             {
                 <section class="card shadow-sm border-warning">
-                    <div class="card-header bg-body"><h2 class="h6 mb-0">Düzeltme gerekçesi</h2></div>
+                    <div class="card-header"><h2 class="card-title">Düzeltme gerekçesi</h2></div>
                     <div class="card-body">
                         <textarea asp-for="Form.DuzeltmeGerekcesi" class="form-control" rows="4"
                                   placeholder="Örn: Km göstergesi fotoğrafında 22.850 okunuyor, 22.600 yanlış girilmiş."></textarea>
@@ -161,8 +161,8 @@
             else
             {
                 <section class="card shadow-sm">
-                    <div class="card-header bg-body d-flex justify-content-between align-items-center">
-                        <h2 class="h6 mb-0">Fotoğraflar</h2>
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h2 class="card-title">Fotoğraflar</h2>
                         <span class="badge text-bg-secondary" id="fotoSayaci"></span>
                     </div>
                     <div class="card-body">

@@ -5,7 +5,7 @@
 }
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <h1 class="h3 mb-0">Panel</h1>
+    <h1 class="page-title">Panel</h1>
     @if (User.IslemYapabilir())
     {
         <a asp-controller="Tutanak" asp-action="Olustur" class="btn btn-primary">+ Devir tutanağı aç</a>
@@ -91,8 +91,8 @@
 <div class="row g-4">
     <div class="col-lg-7">
         <section class="card shadow-sm h-100">
-            <div class="card-header bg-body d-flex align-items-center justify-content-between">
-                <h2 class="h6 mb-0">Uyarılar</h2>
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h2 class="card-title">Uyarılar</h2>
                 <div class="d-flex align-items-center gap-2">
                     <small class="text-muted" id="uyariZamani"></small>
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="uyarilariYenile">Yenile</button>
@@ -106,7 +106,7 @@
 
     <div class="col-lg-5">
         <section class="card shadow-sm mb-4">
-            <div class="card-header bg-body"><h2 class="h6 mb-0">Yaklaşan haftalar</h2></div>
+            <div class="card-header"><h2 class="card-title">Yaklaşan haftalar</h2></div>
             <ul class="list-group list-group-flush">
                 @foreach (var h in Model.SonrakiHaftalar)
                 {
@@ -130,7 +130,7 @@
         </section>
 
         <section class="card shadow-sm">
-            <div class="card-header bg-body"><h2 class="h6 mb-0">Kullanım dengesi</h2></div>
+            <div class="card-header"><h2 class="card-title">Kullanım dengesi</h2></div>
             <div class="table-responsive">
                 <table class="table table-sm mb-0">
                     <thead>
@@ -154,7 +154,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="card-footer bg-body small text-muted">
+            <div class="card-footer small text-muted">
                 <strong>Fiili gün</strong>, devirden devire geçen gerçek süredir; teslim gecikirse burada görünür.
             </div>
         </section>

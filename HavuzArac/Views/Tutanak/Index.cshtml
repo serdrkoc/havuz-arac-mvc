@@ -6,7 +6,7 @@
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
     <div>
-        <h1 class="h3 mb-0">Devir tutanakları</h1>
+        <h1 class="page-title">Devir tutanakları</h1>
         <p class="text-muted small mb-0">Tamamlanan tutanak değiştirilemez; hatalı kayıt, düzeltme tutanağıyla düzeltilir.</p>
     </div>
     @if (User.IslemYapabilir())
@@ -16,8 +16,8 @@
 </div>
 
 <div class="card shadow-sm">
-    <div class="card-header bg-body">
-        <div class="row g-2 align-items-center">
+    <div class="card-header">
+        <div class="row g-2 align-items-center w-100">
             <div class="col-md-6">
                 @* jQuery ile anlık filtre: sunucuya gitmeden tablo satırları gizlenir/gösterilir *@
                 <input type="search" id="tutanakAra" class="form-control form-control-sm" placeholder="Ara: kişi, numara, tarih…" aria-label="Tutanaklarda ara" />
@@ -33,7 +33,7 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover mb-0" id="tutanakTablosu">
-            <thead class="table-light">
+            <thead>
                 <tr>
                     <th>No</th>
                     <th>Tip</th>

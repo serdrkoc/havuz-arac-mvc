@@ -6,7 +6,7 @@
 }
 
 <div class="mb-3">
-    <h1 class="h3 mb-0">Müsaitsizlik</h1>
+    <h1 class="page-title">Müsaitsizlik</h1>
     <p class="text-muted small mb-0">
         İzin veya seyahat gibi aracı alamayacağınız tarihleri girin. Takvim, bu tarihlere denk gelen haftaları
         işaretler; filo yöneticisi gerekirse takas yapar.
@@ -14,7 +14,7 @@
 </div>
 
 <section class="card shadow-sm mb-4">
-    <div class="card-header bg-body"><h2 class="h6 mb-0">Yeni kayıt</h2></div>
+    <div class="card-header"><h2 class="card-title">Yeni kayıt</h2></div>
     <div class="card-body">
         @* jQuery AJAX ile gönderilir: sayfa yenilenmez, yeni satır tabloya eklenir (musaitsizlik.js) *@
         <form asp-action="Ekle" method="post" id="musaitsizlikFormu" class="row g-2 align-items-end" novalidate>
@@ -55,7 +55,7 @@
 <div class="card shadow-sm">
     <div class="table-responsive">
         <table class="table table-hover mb-0">
-            <thead class="table-light">
+            <thead>
                 <tr>
                     @if (yonetici) { <th>Sürücü</th> }
                     <th>Tarih aralığı</th>
