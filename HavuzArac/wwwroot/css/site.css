@@ -2,8 +2,6 @@
 
 html { font-size: 15px; position: relative; min-height: 100%; }
 @media (min-width: 768px) { html { font-size: 16px; } }
-body { display: flex; flex-direction: column; min-height: 100vh; }
-main { flex: 1 0 auto; }
 
 /* Markanın yanındaki küçük işaret */
 .marka-isaret {
