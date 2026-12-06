@@ -13,7 +13,13 @@
             </div>
             <div class="mb-3">
                 <label asp-for="YeniSifre" class="form-label"></label>
-                <input asp-for="YeniSifre" class="form-control" autocomplete="new-password" />
+                <input asp-for="YeniSifre" class="form-control" autocomplete="new-password" data-sifre-gucu="#yeniSifreGucu" />
+                <div id="yeniSifreGucu">
+                    <div class="progress mt-2" style="height: 4px;" aria-hidden="true">
+                        <div class="progress-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="form-text">En az 8 karakter.</div>
+                </div>
                 <span asp-validation-for="YeniSifre" class="text-danger small"></span>
             </div>
             <div class="mb-4">
@@ -31,4 +37,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/sifre-gucu.js" asp-append-version="true"></script>
 }

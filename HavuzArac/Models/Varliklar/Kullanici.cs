@@ -31,6 +31,8 @@ public partial class Kullanici
 
     public virtual Rol Rol { get; set; } = null!;
 
+    public virtual ICollection<SifreSifirlama> SifreSifirlama { get; set; } = new List<SifreSifirlama>();
+
     public virtual ICollection<Tutanak> TutanakDevralan { get; set; } = new List<Tutanak>();
 
     public virtual ICollection<Tutanak> TutanakDevreden { get; set; } = new List<Tutanak>();

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Threading.RateLimiting;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Microsoft.Extensions.WebEncoders;
@@ -29,6 +30,21 @@ builder.Services.AddSingleton<SifreServisi>();
 builder.Services.AddScoped<RotasyonServisi>();
 builder.Services.AddScoped<TutanakServisi>();
 builder.Services.AddScoped<PanelServisi>();
+builder.Services.AddScoped<SifreSifirlamaServisi>();
+
+// E-posta: istek kuyruğa bırakır, arka plan servisi gönderir (Servisler/EpostaServisi.cs)
+builder.Services.AddSingleton<EpostaKuyrugu>();
+builder.Services.AddHostedService<EpostaGondericisi>();
+
+// "Şifremi unuttum" formları kötüye kullanılmasın: aynı IP'den 15 dakikada en fazla 10 istek
+builder.Services.AddRateLimiter(secenek =>
+{
+    secenek.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    secenek.AddPolicy(HavuzArac.Controllers.HesapController.SifirlamaSiniri, http =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            http.Connection.RemoteIpAddress?.ToString() ?? "bilinmiyor",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(15) }));
+});
 
 // ---------------------------------------- kimlik doğrulama (authentication)
 builder.Services
@@ -112,6 +128,7 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 });
 
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

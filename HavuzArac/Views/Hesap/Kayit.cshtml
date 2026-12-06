@@ -27,11 +27,13 @@
             </div>
             <div class="mb-3">
                 <label asp-for="Sifre" class="form-label"></label>
-                <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
-                <div class="progress mt-2" style="height: 4px;" aria-hidden="true">
-                    <div id="sifreGucu" class="progress-bar" style="width: 0%"></div>
+                <input asp-for="Sifre" class="form-control" autocomplete="new-password" data-sifre-gucu="#sifreGucuKutusu" />
+                <div id="sifreGucuKutusu">
+                    <div class="progress mt-2" style="height: 4px;" aria-hidden="true">
+                        <div class="progress-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="form-text">En az 8 karakter.</div>
                 </div>
-                <div id="sifreGucuMetni" class="form-text">En az 8 karakter.</div>
                 <span asp-validation-for="Sifre" class="text-danger small"></span>
             </div>
             <div class="mb-4">
@@ -50,5 +52,6 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/sifre-gucu.js" asp-append-version="true"></script>
     <script src="~/js/kayit.js" asp-append-version="true"></script>
 }

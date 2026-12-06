@@ -172,4 +172,24 @@ CREATE TABLE dbo.Fotograf (
 -- Hasar fotoğrafı birden çok olabilir; diğer konumların her biri tutanakta bir kez.
 CREATE UNIQUE INDEX UX_Fotograf_TutanakKonum ON dbo.Fotograf(TutanakId, Konum) WHERE Konum <> 'hasar';
 
+------------------------------------------------------------- SifreSifirlama
+-- "Şifremi unuttum": kullanıcıya e-postayla tek kullanımlık bağlantı gider.
+-- Bağlantıdaki anahtarın KENDİSİ saklanmaz, yalnızca SHA-256 özeti tutulur:
+-- veritabanı ele geçse bile buradan geçerli bir bağlantı üretilemez.
+--   SonGecerlilik  → bağlantı bu andan sonra işe yaramaz (30 dakika)
+--   KullanimTarihi → dolu ise bağlantı kullanılmıştır, ikinci kez çalışmaz
+-- Kullanıcı silinirse sıfırlama kayıtları da silinir.
+CREATE TABLE dbo.SifreSifirlama (
+    Id               INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_SifreSifirlama PRIMARY KEY,
+    KullaniciId      INT          NOT NULL CONSTRAINT FK_SifreSifirlama_Kullanici REFERENCES dbo.Kullanici(Id) ON DELETE CASCADE,
+    AnahtarOzeti     CHAR(64)     NOT NULL CONSTRAINT UQ_SifreSifirlama_AnahtarOzeti UNIQUE,
+    OlusturmaTarihi  DATETIME2(0) NOT NULL,
+    SonGecerlilik    DATETIME2(0) NOT NULL,
+    KullanimTarihi   DATETIME2(0) NULL,
+    CONSTRAINT CK_SifreSifirlama_Sure     CHECK (SonGecerlilik > OlusturmaTarihi),
+    CONSTRAINT CK_SifreSifirlama_Kullanim CHECK (KullanimTarihi IS NULL OR KullanimTarihi >= OlusturmaTarihi)
+);
+-- "Son 15 dakikada kaç istek geldi" sorgusu için
+CREATE INDEX IX_SifreSifirlama_Kullanici ON dbo.SifreSifirlama(KullaniciId, OlusturmaTarihi);
+
 COMMIT TRANSACTION;

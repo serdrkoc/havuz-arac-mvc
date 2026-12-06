@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using HavuzArac.Altyapi;
 using HavuzArac.Data;
 using HavuzArac.Models.Varliklar;
@@ -14,7 +16,9 @@ namespace HavuzArac.Servisler;
 /// </summary>
 public static class OturumServisi
 {
-    /// <summary>Çerezde taşınan kimlik: Id, ad, e-posta ve ROL.</summary>
+    private const string SifreDamgasiBilgisi = "SifreDamgasi";
+
+    /// <summary>Çerezde taşınan kimlik: Id, ad, e-posta, ROL ve şifre damgası.</summary>
     public static ClaimsPrincipal KimlikOlustur(Kullanici kullanici, string rolKodu)
     {
         var bilgiler = new List<Claim>
@@ -23,6 +27,7 @@ public static class OturumServisi
             new(ClaimTypes.Name, kullanici.AdSoyad),
             new(ClaimTypes.Email, kullanici.Eposta),
             new(ClaimTypes.Role, rolKodu),
+            new(SifreDamgasiBilgisi, SifreDamgasi(kullanici)),
         };
         var kimlik = new ClaimsIdentity(bilgiler, CookieAuthenticationDefaults.AuthenticationScheme);
         return new ClaimsPrincipal(kimlik);
@@ -38,6 +43,18 @@ public static class OturumServisi
                 IsPersistent = beniHatirla,
                 ExpiresUtc = beniHatirla ? DateTimeOffset.UtcNow.AddDays(14) : null,
             });
+
+    /// <summary>
+    /// Kişi KENDİ şifresini değiştirdiğinde çağrılır: şifre damgası değiştiği
+    /// için mevcut çerez bir sonraki istekte geçersiz sayılırdı. Çerez yeni
+    /// damgayla yeniden verilir; "beni hatırla" tercihi korunur. Diğer
+    /// cihazlardaki oturumlar ise kapanır.
+    /// </summary>
+    public static Task OturumuYenileAsync(HttpContext http, Kullanici kullanici, string rolKodu)
+    {
+        var kalici = http.Features.Get<IAuthenticateResultFeature>()?.AuthenticateResult?.Properties?.IsPersistent == true;
+        return OturumAcAsync(http, kullanici, rolKodu, kalici);
+    }
 
     /// <summary>
     /// Her istekte çalışır (çerez doğrulandıktan sonra).
@@ -61,7 +78,11 @@ public static class OturumServisi
             .Include(k => k.Rol)
             .FirstOrDefaultAsync(k => k.Id == id);
 
-        if (kullanici is null || !kullanici.Aktif)
+        // Şifre, bu oturum açıldıktan sonra değiştiyse (ör. "şifremi unuttum"la
+        // sıfırlandıysa) eski oturum geçersizdir: başka cihazda açık kalmış
+        // oturumlar da böylece kapanır.
+        if (kullanici is null || !kullanici.Aktif
+            || baglam.Principal!.FindFirstValue(SifreDamgasiBilgisi) != SifreDamgasi(kullanici))
         {
             baglam.RejectPrincipal();
             await baglam.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -76,4 +97,12 @@ public static class OturumServisi
             baglam.ShouldRenew = true;
         }
     }
+
+    /// <summary>
+    /// Şifre özetinden türetilen kısa damga. Çerezde şifre özetinin kendisi
+    /// taşınmaz; yalnızca "şifre o zamandan beri değişti mi" sorusuna yetecek
+    /// kadar bilgi (özetin özeti, ilk 16 karakter).
+    /// </summary>
+    private static string SifreDamgasi(Kullanici kullanici) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(kullanici.SifreHash ?? "")))[..16];
 }

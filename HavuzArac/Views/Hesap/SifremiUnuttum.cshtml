@@ -1,0 +1,31 @@
+@model SifremiUnuttumModel
+@{
+    ViewData["Title"] = "Şifremi unuttum";
+}
+<div class="card shadow-sm kimlik-karti mx-auto mt-md-4">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-1">Şifremi unuttum</h1>
+        <p class="text-muted mb-4">
+            Hesabınızın e-posta adresini yazın. Yeni şifre belirleyebilmeniz için bu adrese
+            30 dakika geçerli, tek kullanımlık bir bağlantı göndereceğiz.
+        </p>
+
+        <form asp-action="SifremiUnuttum" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+            <div class="mb-4">
+                <label asp-for="Eposta" class="form-label"></label>
+                <input asp-for="Eposta" class="form-control" autocomplete="email" autofocus placeholder="ad.soyad@dtechcloud.com" />
+                <span asp-validation-for="Eposta" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Sıfırlama bağlantısı gönder</button>
+        </form>
+
+        <p class="text-center text-muted small mt-4 mb-0">
+            Şifrenizi hatırladınız mı? <a asp-action="Giris">Giriş yapın</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

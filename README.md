@@ -19,6 +19,8 @@ rotasyonunu ve araç devir teslim tutanaklarını yöneten web uygulaması.
 - **Panel:** aracın kimde olduğu, sıradaki devir, bekleyen onaylar, geciken
   devirler ve sürücüler arasındaki kullanım dengesi.
 - **Yönetim:** araç ve kullanıcı CRUD (yalnızca filo yöneticisi).
+- **Şifremi unuttum:** kullanıcı e-postasına gelen 30 dakika geçerli, tek
+  kullanımlık bağlantıyla şifresini kendisi sıfırlar.
 
 ## Teknoloji
 
@@ -30,14 +32,15 @@ rotasyonunu ve araç devir teslim tutanaklarını yöneten web uygulaması.
 | Arayüz | Razor görünümleri, Bootstrap 5 |
 | İstemci | jQuery, AJAX, DOM işlemleri, `<canvas>` ile fotoğraf küçültme |
 | Kimlik doğrulama | Çerez (cookie) tabanlı; şifreler `PasswordHasher` (PBKDF2) ile özetlenir |
-| Yayın | Azure App Service (Linux), Managed Identity ile veritabanı bağlantısı |
+| E-posta | Azure Communication Services (şifre sıfırlama bağlantısı) |
+| Yayın | Azure App Service (Linux), Managed Identity ile veritabanı ve e-posta bağlantısı |
 
 ## Klasör yapısı (MVC)
 
 ```
 HavuzArac/
 ├── Controllers/          C — istekleri karşılar, yetkiyi denetler, modeli görünüme verir
-│   ├── HesapController       giriş, kayıt, çıkış, şifre değiştirme
+│   ├── HesapController       giriş, kayıt, çıkış, şifre değiştirme, şifremi unuttum
 │   ├── PanelController       ana sayfa (+ AJAX uyarılar)
 │   ├── TakvimController      rotasyon takvimi, takas, uzatma (+ AJAX hafta yükleme)
 │   ├── TutanakController     tutanak CRUD, onay (AJAX), düzeltme, fotoğraf
@@ -50,7 +53,7 @@ HavuzArac/
 │   └── Gorunum/              sayfaya özel görünüm modelleri
 ├── Views/                V — Razor (.cshtml) görünümleri; _Layout ortak şablon
 ├── Data/                 HavuzAracContext (üretilen) + HavuzAracContext.Ek.cs (elle eklenen ayar)
-├── Servisler/            iş kuralları: rotasyon, tutanak, panel, oturum, şifre
+├── Servisler/            iş kuralları: rotasyon, tutanak, panel, oturum, şifre, şifre sıfırlama, e-posta
 ├── Altyapi/              Türkiye saati, roller, etiketler, yardımcılar
 └── wwwroot/js/           sayfa betikleri (jQuery + AJAX)
 veritabani/               şema, tohum verisi, model üretme ve veri aktarma betikleri
@@ -67,6 +70,8 @@ Kodda **migration yoktur**. Sıra:
    `Models/Varliklar/*.cs` ve `Data/HavuzAracContext.cs` veritabanından üretilir
 4. (isteğe bağlı) `veritabani/03-gercek-veri-aktar.ps1` — canlı uygulamanın
    yedeğindeki takvim, tutanak ve fotoğrafları aktarır
+5. `veritabani/04-sifre-sifirlama.sql` — 01'i daha önce çalıştırmış bir
+   veritabanına sonradan eklenen `SifreSifirlama` tablosunu ekler (sonra 3. adım tekrarlanır)
 
 ```mermaid
 erDiagram
@@ -82,6 +87,7 @@ erDiagram
     Kullanici ||--o{ Tutanak : "oluşturan"
     Tutanak |o--o{ Tutanak : "düzeltir"
     Tutanak ||--o{ Fotograf : "fotoğraf"
+    Kullanici ||--o{ SifreSifirlama : "sıfırlama bağlantısı"
 
     Rol { tinyint Id PK
           varchar Kod UK
@@ -124,6 +130,11 @@ erDiagram
                varchar Konum
                varbinary Icerik
                char Sha256 }
+    SifreSifirlama { int Id PK
+                     int KullaniciId FK
+                     char AnahtarOzeti UK
+                     datetime2 SonGecerlilik
+                     datetime2 KullanimTarihi }
 ```
 
 İş kurallarının bir kısmını veritabanı kendisi korur: en fazla bir aktif araç
@@ -148,13 +159,21 @@ yetkisiz bir adres "Erişim reddedildi" sayfasına, AJAX isteği 403'e düşer.
 Kayıt olan her yeni kullanıcı **İzleyici** başlar; sürücü yetkisini filo
 yöneticisi verir. Her istekte kullanıcı veritabanından yeniden okunur: pasife
 alınan kişinin açık oturumu bir sonraki tıklamada düşer, rolü değişenin yetkisi
-hemen güncellenir. Bütün POST istekleri CSRF jetonu ister (AJAX dahil).
+hemen güncellenir. Şifre değişince (şifre değiştirme ya da sıfırlama) o hesabın
+başka cihazlarda açık kalmış oturumları da kapanır. Bütün POST istekleri CSRF
+jetonu ister (AJAX dahil).
+
+**Şifremi unuttum:** bağlantıdaki anahtar 256 bit rastgeledir; veritabanında
+yalnızca SHA-256 özeti tutulur. Bağlantı 30 dakika geçerlidir ve bir kez
+kullanılabilir. Kayıtlı ve kayıtsız e-posta için aynı cevap verilir (hangi
+adreslerin kayıtlı olduğu öğrenilemez); aynı IP'den 15 dakikada en fazla 10,
+aynı kullanıcıya en fazla 3 istek kabul edilir.
 
 ## JavaScript, jQuery ve AJAX senaryoları
 
 | Sayfa | Senaryo |
 |---|---|
-| Kayıt ol | E-posta yazılırken AJAX ile "kayıtlı mı" denetimi; şifre gücü göstergesi (DOM) |
+| Kayıt ol, şifre sıfırla/değiştir | E-posta yazılırken AJAX ile "kayıtlı mı" denetimi (kayıt); şifre gücü göstergesi (DOM) |
 | Panel | Uyarılar 2 dakikada bir AJAX ile yenilenir (sekme görünürken) |
 | Takvim | "Önceki / sonraki 8 hafta" AJAX ile tabloya eklenir; takas formunda aynı hafta iki kez seçilemez, seçim özeti yazılır (DOM) |
 | Tutanak formu | Hafta seçilince devreden/devralan/son km AJAX ile gelir; km farkı anlık hesaplanır; hasar alanı aç/kapa; fotoğraflar yüklemeden önce `<canvas>` ile küçültülür |
@@ -193,5 +212,6 @@ ileri alınabilir. Canlı ortamda bu ayar yok sayılır.
 
 - `duman-testi.ps1` — bütün sayfalar, roller, yetkisiz erişim, CSRF, AJAX uçları, araç/kullanıcı/müsaitsizlik CRUD
 - `tutanak-testi.ps1` — tutanak oluştur → sil → düzenle → AJAX onay → düzeltme akışı
+- `sifre-sifirlama-testi.ps1` — şifremi unuttum: bilgi sızdırmama, geçersiz/süresi dolmuş/kullanılmış bağlantı, yeni şifre, eski oturumun kapanması
 
 Eklenen test kayıtları betiklerin sonunda silinir.

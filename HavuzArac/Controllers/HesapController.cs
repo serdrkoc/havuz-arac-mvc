@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using HavuzArac.Altyapi;
 using HavuzArac.Data;
 using HavuzArac.Models.Formlar;
@@ -7,12 +8,17 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace HavuzArac.Controllers;
 
-/// <summary>Giriş, kayıt, çıkış ve şifre değiştirme.</summary>
-public class HesapController(HavuzAracContext db, SifreServisi sifreler) : Controller
+/// <summary>Giriş, kayıt, çıkış, şifre değiştirme ve "şifremi unuttum".</summary>
+public class HesapController(
+    HavuzAracContext db,
+    SifreServisi sifreler,
+    SifreSifirlamaServisi sifirlama,
+    IConfiguration ayarlar) : Controller
 {
     // ------------------------------------------------------------- giriş
 
@@ -160,7 +166,98 @@ public class HesapController(HavuzAracContext db, SifreServisi sifreler) : Contr
 
         kullanici.SifreHash = sifreler.Ozetle(kullanici, model.YeniSifre);
         await db.SaveChangesAsync();
-        TempData["Basari"] = "Şifreniz değiştirildi.";
+
+        // Bu cihazdaki oturum yeni şifreyle sürer; başka cihazlardakiler kapanır
+        await OturumServisi.OturumuYenileAsync(HttpContext, kullanici, User.FindFirstValue(ClaimTypes.Role)!);
+        TempData["Basari"] = "Şifreniz değiştirildi. Başka cihazlardaki oturumlarınız kapatıldı.";
         return RedirectToAction("Index", "Panel");
+    }
+
+    // ---------------------------------------------------- şifremi unuttum
+
+    [AllowAnonymous]
+    [HttpGet]
+    public IActionResult SifremiUnuttum() => View(new SifremiUnuttumModel());
+
+    [AllowAnonymous]
+    [HttpPost]
+    [EnableRateLimiting(SifirlamaSiniri)]
+    public async Task<IActionResult> SifremiUnuttum(SifremiUnuttumModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+
+        await sifirlama.BaglantiGonderAsync(model.Eposta, anahtar => SifirlamaAdresi(anahtar));
+
+        // Adres kayıtlı olsa da olmasa da AYNI cevap: "bu e-posta kayıtlı mı"
+        // bilgisi bu sayfadan öğrenilemesin
+        TempData["Bilgi"] = "Bu e-posta adresi kayıtlıysa şifre sıfırlama bağlantısı gönderildi. " +
+                            $"Gelen kutunuzu (ve Gereksiz/Junk klasörünü) kontrol edin; bağlantı " +
+                            $"{(int)SifreSifirlamaServisi.GecerlilikSuresi.TotalMinutes} dakika geçerlidir.";
+        return RedirectToAction(nameof(Giris));
+    }
+
+    [AllowAnonymous]
+    [HttpGet]
+    public async Task<IActionResult> SifreSifirla(string? anahtar)
+    {
+        GizliSayfaBasliklari();
+        var kayit = await sifirlama.GecerliKaydiBulAsync(anahtar);
+        if (kayit is null) return View("SifreSifirlaGecersiz");
+
+        ViewBag.Eposta = kayit.Kullanici.Eposta;
+        return View(new SifreSifirlaModel { Anahtar = anahtar! });
+    }
+
+    [AllowAnonymous]
+    [HttpPost]
+    [EnableRateLimiting(SifirlamaSiniri)]
+    public async Task<IActionResult> SifreSifirla(SifreSifirlaModel model)
+    {
+        GizliSayfaBasliklari();
+        // Anahtar form gönderilirken yeniden denetlenir: bu arada süresi dolmuş
+        // ya da başka sekmede kullanılmış olabilir
+        var kayit = await sifirlama.GecerliKaydiBulAsync(model.Anahtar);
+        if (kayit is null) return View("SifreSifirlaGecersiz");
+
+        if (!ModelState.IsValid)
+        {
+            ViewBag.Eposta = kayit.Kullanici.Eposta;
+            return View(model);
+        }
+
+        await sifirlama.SifreyiDegistirAsync(kayit, model.YeniSifre);
+
+        // Bu tarayıcıda başka bir hesap açıksa kapat; kişi yeni şifresiyle girsin
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        TempData["Basari"] = "Şifreniz değiştirildi. Yeni şifrenizle giriş yapabilirsiniz.";
+        return RedirectToAction(nameof(Giris));
+    }
+
+    /// <summary>Aynı IP'den 15 dakikada en fazla 10 istek (Program.cs).</summary>
+    public const string SifirlamaSiniri = "sifre-sifirlama";
+
+    /// <summary>
+    /// E-postadaki bağlantının adresi. Canlıda sabit taban adres kullanılır
+    /// (Uygulama:TabanAdres): adres, isteğin Host başlığından üretilseydi
+    /// sahte bir Host'la başkasına giden e-postaya yabancı bir adres
+    /// yerleştirilebilirdi (host header injection).
+    /// </summary>
+    private string SifirlamaAdresi(string anahtar)
+    {
+        var yol = Url.Action(nameof(SifreSifirla), "Hesap", new { anahtar })!;
+        var taban = ayarlar["Uygulama:TabanAdres"];
+        return string.IsNullOrWhiteSpace(taban)
+            ? $"{Request.Scheme}://{Request.Host}{yol}"
+            : taban.TrimEnd('/') + yol;
+    }
+
+    /// <summary>
+    /// Sıfırlama sayfası adreste anahtar taşır: tarayıcı önbelleğe almasın,
+    /// başka siteye giden isteklerde (Referer) adres sızmasın.
+    /// </summary>
+    private void GizliSayfaBasliklari()
+    {
+        Response.Headers.CacheControl = "no-store";
+        Response.Headers["Referrer-Policy"] = "no-referrer";
     }
 }

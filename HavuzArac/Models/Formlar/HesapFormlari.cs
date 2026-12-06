@@ -51,6 +51,34 @@ public class KayitModel
     public string SifreTekrar { get; set; } = "";
 }
 
+public class SifremiUnuttumModel
+{
+    [Required(ErrorMessage = "E-posta zorunludur.")]
+    [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin.")]
+    [StringLength(256)]
+    [Display(Name = "E-posta")]
+    public string Eposta { get; set; } = "";
+}
+
+public class SifreSifirlaModel
+{
+    /// <summary>E-postadaki bağlantıdan gelen tek kullanımlık anahtar (gizli alan).</summary>
+    [Required]
+    public string Anahtar { get; set; } = "";
+
+    [Required(ErrorMessage = "Yeni şifre zorunludur.")]
+    [StringLength(100, MinimumLength = 8, ErrorMessage = "Şifre en az 8 karakter olmalıdır.")]
+    [DataType(DataType.Password)]
+    [Display(Name = "Yeni şifre")]
+    public string YeniSifre { get; set; } = "";
+
+    [Required(ErrorMessage = "Şifre tekrarı zorunludur.")]
+    [Compare(nameof(YeniSifre), ErrorMessage = "Şifreler eşleşmiyor.")]
+    [DataType(DataType.Password)]
+    [Display(Name = "Yeni şifre (tekrar)")]
+    public string YeniSifreTekrar { get; set; } = "";
+}
+
 public class SifreDegistirModel
 {
     [Required(ErrorMessage = "Mevcut şifre zorunludur.")]

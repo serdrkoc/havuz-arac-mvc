@@ -24,6 +24,8 @@ public partial class HavuzAracContext : DbContext
 
     public virtual DbSet<Rol> Rol { get; set; }
 
+    public virtual DbSet<SifreSifirlama> SifreSifirlama { get; set; }
+
     public virtual DbSet<Tutanak> Tutanak { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -134,6 +136,25 @@ public partial class HavuzAracContext : DbContext
             entity.Property(e => e.Kod)
                 .HasMaxLength(20)
                 .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<SifreSifirlama>(entity =>
+        {
+            entity.HasIndex(e => new { e.KullaniciId, e.OlusturmaTarihi }, "IX_SifreSifirlama_Kullanici");
+
+            entity.HasIndex(e => e.AnahtarOzeti, "UQ_SifreSifirlama_AnahtarOzeti").IsUnique();
+
+            entity.Property(e => e.AnahtarOzeti)
+                .HasMaxLength(64)
+                .IsUnicode(false)
+                .IsFixedLength();
+            entity.Property(e => e.KullanimTarihi).HasPrecision(0);
+            entity.Property(e => e.OlusturmaTarihi).HasPrecision(0);
+            entity.Property(e => e.SonGecerlilik).HasPrecision(0);
+
+            entity.HasOne(d => d.Kullanici).WithMany(p => p.SifreSifirlama)
+                .HasForeignKey(d => d.KullaniciId)
+                .HasConstraintName("FK_SifreSifirlama_Kullanici");
         });
 
         modelBuilder.Entity<Tutanak>(entity =>

@@ -32,6 +32,7 @@ public class HataController : Controller
             404 => "Aradığınız sayfa bulunamadı.",
             403 => "Bu işlem için yetkiniz yok.",
             400 => "İstek geçersiz.",
+            429 => "Kısa sürede çok fazla deneme yapıldı. Lütfen 15 dakika sonra tekrar deneyin.",
             503 => "Veritabanına şu an ulaşılamıyor. Ücretsiz katmandaki veritabanı bir süre kullanılmayınca " +
                    "uyku moduna geçer ve uyanması bir dakika kadar sürer. Lütfen biraz sonra sayfayı yenileyin.",
             null or 500 => "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",

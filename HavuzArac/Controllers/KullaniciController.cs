@@ -91,9 +91,15 @@ public class KullaniciController(HavuzAracContext db, SifreServisi sifreler) : C
         }
 
         FormdanAktar(model, kullanici);
-        if (!string.IsNullOrWhiteSpace(model.Sifre))
-            kullanici.SifreHash = sifreler.Ozetle(kullanici, model.Sifre);
+        var sifreDegisti = !string.IsNullOrWhiteSpace(model.Sifre);
+        if (sifreDegisti)
+            kullanici.SifreHash = sifreler.Ozetle(kullanici, model.Sifre!);
         await db.SaveChangesAsync();
+
+        // Yönetici kendi şifresini değiştirdiyse bu oturumu yeni şifreyle sürdür
+        // (başka birinin şifresi değiştiyse o kişinin açık oturumları kapanır)
+        if (sifreDegisti && id == User.KullaniciId())
+            await OturumServisi.OturumuYenileAsync(HttpContext, kullanici, Roller.FiloYoneticisi);
 
         TempData["Basari"] = $"{kullanici.AdSoyad} güncellendi.";
         return RedirectToAction(nameof(Index));
