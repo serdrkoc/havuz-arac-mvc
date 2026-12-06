@@ -29,7 +29,7 @@ rotasyonunu ve araç devir teslim tutanaklarını yöneten web uygulaması.
 | Uygulama çatısı | ASP.NET Core MVC, .NET 10 |
 | Veri erişimi | Entity Framework Core 10 — **Database-First** (`dotnet ef dbcontext scaffold`) |
 | Veritabanı | Azure SQL Database (SQL Server) |
-| Arayüz | Razor görünümleri, [Tabler](https://github.com/tabler/tabler) 1.8 yönetim paneli şablonu (Bootstrap 5 tabanlı, MIT): koyu yan menü, kartlar; ikonlar [Tabler Icons](https://tabler.io/icons) (MIT) satır içi SVG |
+| Arayüz | Razor görünümleri, [Tabler](https://github.com/tabler/tabler) 1.8 yönetim paneli şablonu (Bootstrap 5 tabanlı, MIT) üzerine lacivert/mavi tema: lacivert yan menü, görsel zeminli panel bandı ve giriş sayfaları, kartlar; ikonlar [Tabler Icons](https://tabler.io/icons) (MIT) satır içi SVG |
 | İstemci | jQuery, AJAX, DOM işlemleri, `<canvas>` ile fotoğraf küçültme |
 | Kimlik doğrulama | Çerez (cookie) tabanlı; şifreler `PasswordHasher` (PBKDF2) ile özetlenir |
 | E-posta | Azure Communication Services (şifre sıfırlama bağlantısı) |

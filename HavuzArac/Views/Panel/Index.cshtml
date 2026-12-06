@@ -4,13 +4,19 @@
     var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <h1 class="page-title">Panel</h1>
-    @if (User.IslemYapabilir())
-    {
-        <a asp-controller="Tutanak" asp-action="Olustur" class="btn btn-primary">+ Devir tutanağı aç</a>
-    }
-</div>
+@* Görsel zeminli lacivert bant (site.css → .zemin-bant) *@
+<section class="zemin-bant mb-4">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 p-4">
+        <div>
+            <h1 class="page-title">Panel</h1>
+            <p class="alt-baslik mb-0">Haftalık rotasyon ve devir teslim durumu</p>
+        </div>
+        @if (User.IslemYapabilir())
+        {
+            <a asp-controller="Tutanak" asp-action="Olustur" class="btn btn-bant">+ Devir tutanağı aç</a>
+        }
+    </div>
+</section>
 
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-lg-3">

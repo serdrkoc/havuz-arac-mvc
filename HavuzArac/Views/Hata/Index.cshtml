@@ -3,13 +3,16 @@
     ViewData["Title"] = "Hata";
     var kod = (int)ViewData["Kod"]!;
 }
-@* Girişli kullanıcıda menülü, girişsizde ortalanmış dar düzende gösterilir; genişlik ikisine de uyar *@
-<div class="text-center py-5 mx-auto" style="max-width: 40rem;">
-    <div class="display-1 fw-bold text-primary">@kod</div>
-    <p class="lead">@ViewData["Mesaj"]</p>
-    <a asp-controller="Panel" asp-action="Index" class="btn btn-primary">Ana sayfaya dön</a>
-    @if (Model.ShowRequestId)
-    {
-        <p class="text-secondary small mt-4 mb-0">İstek kimliği:<br /><code class="text-break">@Model.RequestId</code></p>
-    }
+@* Girişli kullanıcıda menülü, girişsizde görsel zeminli ortalanmış düzende gösterilir;
+   kart içinde olduğu için ikisinde de okunur *@
+<div class="card mx-auto" style="max-width: 40rem;">
+    <div class="card-body text-center py-5">
+        <div class="display-1 fw-bold text-primary">@kod</div>
+        <p class="lead">@ViewData["Mesaj"]</p>
+        <a asp-controller="Panel" asp-action="Index" class="btn btn-primary">Ana sayfaya dön</a>
+        @if (Model.ShowRequestId)
+        {
+            <p class="text-secondary small mt-4 mb-0">İstek kimliği:<br /><code class="text-break">@Model.RequestId</code></p>
+        }
+    </div>
 </div>
