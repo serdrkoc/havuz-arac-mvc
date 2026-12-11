@@ -69,7 +69,9 @@ Kodda **migration yoktur**. Sıra:
 3. `veritabani/modelleri-uret.ps1` — `dotnet ef dbcontext scaffold` ile
    `Models/Varliklar/*.cs` ve `Data/HavuzAracContext.cs` veritabanından üretilir
 4. (isteğe bağlı) `veritabani/03-gercek-veri-aktar.ps1` — canlı uygulamanın
-   yedeğindeki takvim, tutanak ve fotoğrafları aktarır
+   yedeğindeki takvim, tutanak ve fotoğrafları aktarır. Canlıda sonradan olan
+   devirler `-Esitle` ile getirilir: yalnızca eksik tutanaklar eklenir, değişen
+   haftalar güncellenir, hiçbir şey silinmez (`-Dene` önce ne değişeceğini gösterir)
 5. `veritabani/04-sifre-sifirlama.sql` — 01'i daha önce çalıştırmış bir
    veritabanına sonradan eklenen `SifreSifirlama` tablosunu ekler (sonra 3. adım tekrarlanır)
 
@@ -211,7 +213,9 @@ ileri alınabilir. Canlı ortamda bu ayar yok sayılır.
 `testler/` klasöründeki betikler çalışan uygulamaya gerçek HTTP istekleri atar:
 
 - `duman-testi.ps1` — bütün sayfalar, roller, yetkisiz erişim, CSRF, AJAX uçları, araç/kullanıcı/müsaitsizlik CRUD
-- `tutanak-testi.ps1` — tutanak oluştur → sil → düzenle → AJAX onay → düzeltme akışı
+- `tutanak-testi.ps1` — tutanak oluştur → sil → düzenle → AJAX onay → düzeltme akışı;
+  sıradaki devri, tarafları ve km'yi veritabanından seçer, gereken saat kaydırmasını yazar
+  ve yalnızca kendi açtığı kayıtları siler
 - `sifre-sifirlama-testi.ps1` — şifremi unuttum: bilgi sızdırmama, geçersiz/süresi dolmuş/kullanılmış bağlantı, yeni şifre, eski oturumun kapanması
 
 Eklenen test kayıtları betiklerin sonunda silinir.

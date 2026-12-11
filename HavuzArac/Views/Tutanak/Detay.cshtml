@@ -20,8 +20,9 @@
     <div class="d-flex gap-2">
         @if (Model.Duzenlenebilir)
         {
-            <a asp-action="Duzenle" asp-route-id="@t.Id" class="btn btn-outline-primary">Düzenle</a>
-            <a asp-action="Sil" asp-route-id="@t.Id" class="btn btn-outline-danger">Sil</a>
+            @* Yalnızca onay beklerken geçerli: AJAX onayı tutanağı tamamlarsa tutanak-detay.js kaldırır *@
+            <a asp-action="Duzenle" asp-route-id="@t.Id" class="btn btn-outline-primary" data-yalniz-bekleyen>Düzenle</a>
+            <a asp-action="Sil" asp-route-id="@t.Id" class="btn btn-outline-danger" data-yalniz-bekleyen>Sil</a>
         }
         @if (Model.Duzeltilebilir)
         {

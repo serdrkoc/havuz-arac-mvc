@@ -90,17 +90,24 @@ Kontrol 'AJAX önceki haftalar' ($c.StatusCode -eq 200 -and $c.Content -like '*<
 $c = Iste $y '/Takvim/Haftalar?sonrasi=2026-12-28T18:00:00' 'GET' $null $AJAX
 Kontrol 'AJAX sonraki haftalar' ($c.StatusCode -eq 200) "$($c.StatusCode)"
 
+# Kayıt sayısı sabit yazılmaz: canlı şirket verisi her hafta büyür (03-gercek-veri-aktar.ps1 -Esitle).
+# Bunun yerine değişmeyen kurallar denetlenir: tutanak numaraları 1'den başlar ve boşluksuz ilerler,
+# her devir/açılış tutanağında altı zorunlu fotoğraf vardır (düzeltme tutanağının fotoğrafı olmaz).
 $liste = (Iste $y '/Tutanak').Content
 $detaylar = [regex]::Matches($liste, '/Tutanak/Detay/(\d+)') | ForEach-Object { [int]$_.Groups[1].Value } | Sort-Object -Unique
-Kontrol "tutanak listesinde 15 kayıt" ($detaylar.Count -eq 15) "$($detaylar.Count)"
+$nolar = @([regex]::Matches($liste, '<td class="fw-semibold">#(\d+)</td>') | ForEach-Object { [int]$_.Groups[1].Value } | Sort-Object -Unique)
+Kontrol "tutanak listesinde $($detaylar.Count) kayıt, numaralar 1–$($nolar.Count) boşluksuz" ($detaylar.Count -gt 0 -and $nolar.Count -eq $detaylar.Count -and $nolar[-1] -eq $nolar.Count) "detay:$($detaylar.Count) no:$($nolar -join ',')"
 $fotoIdleri = @()
+$eksikFoto = @()
 foreach ($id in $detaylar) {
     $c = Iste $y "/Tutanak/Detay/$id"
-    if ($c.StatusCode -ne 200) { Kontrol "detay $id" $false "$($c.StatusCode)" }
-    $fotoIdleri += [regex]::Matches($c.Content, '/Tutanak/Fotograf/(\d+)') | ForEach-Object { [int]$_.Groups[1].Value }
+    if ($c.StatusCode -ne 200) { Kontrol "detay $id" $false "$($c.StatusCode)"; continue }
+    $bu = @([regex]::Matches($c.Content, '/Tutanak/Fotograf/(\d+)') | ForEach-Object { [int]$_.Groups[1].Value } | Sort-Object -Unique)
+    if ($c.Content -cnotmatch '· Düzeltme tutanağı' -and $bu.Count -lt 6) { $eksikFoto += $id }
+    $fotoIdleri += $bu
 }
 $fotoIdleri = $fotoIdleri | Sort-Object -Unique
-Kontrol "detay sayfaları açılıyor, 84 fotoğraf bağlantısı" ($fotoIdleri.Count -eq 84) "$($fotoIdleri.Count)"
+Kontrol "detay sayfaları açılıyor, $($fotoIdleri.Count) fotoğraf bağlantısı (her devirde en az 6)" ($fotoIdleri.Count -gt 0 -and $eksikFoto.Count -eq 0) "eksik fotoğraflı tutanak Id: $($eksikFoto -join ',')"
 $c = Iste $y "/Tutanak/Fotograf/$($fotoIdleri[0])"
 Kontrol 'fotoğraf image/jpeg döner' ($c.StatusCode -eq 200 -and "$($c.Headers['Content-Type'])" -like 'image/*') "$($c.StatusCode) $($c.Headers['Content-Type'])"
 $c = Iste $y "/Tutanak/Duzeltme/$($detaylar[0])"

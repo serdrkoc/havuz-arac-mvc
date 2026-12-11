@@ -25,6 +25,11 @@ $(function () {
                     $('<span class="text-success"></span>').text('✓ Onayladı · ' + cevap.onayZamani));
 
                 $('#onayKutusu').slideUp(200, function () { $(this).remove(); });
+
+                // Tamamlanan tutanak düzenlenemez/silinemez: o düğmeler kalkar
+                // (yöneticide görünürler; sunucu zaten reddeder ama ekran yanıltmasın)
+                if (cevap.tamamlandi) $('[data-yalniz-bekleyen]').remove();
+
                 bildirimGoster('success', cevap.mesaj);
             })
             .fail(function (xhr) {
